@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V7 FINAL)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V8)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -9,7 +9,7 @@ window.scrollTo(0, 0);
 
 const SITE_CONFIG = {
   email: "mrtir.media@gmail.com",
-  discordTag: "terra_production", // <- Вставь сюда свой точный Discord тег
+  discordTag: "lord_tear", // <- Если создашь рабочий аккаунт (например terra_production), поменяй здесь
   youtubeUrl: "https://www.youtube.com/@Terra_Production",
   assets: {
     sky: "bg-sky.png",
@@ -18,12 +18,6 @@ const SITE_CONFIG = {
   }
 };
 
-/**
- * 1 Featured Large Card + 4 Smaller Grid Cards (2x2)
- * categories: массив тегов ('smp', 'game', 'production')
- * customThumb: имя файла обложки (например "forge-preview.jpg") — для IN PRODUCTION
- * clickable: false для карточек IN PRODUCTION (не открывается по клику)
- */
 const PORTFOLIO_REELS = [
   {
     id: "end-vs-nether",
