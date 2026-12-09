@@ -7,7 +7,7 @@
   <meta name="description" content="Every story deserves a blockbuster trailer. Cinematic trailers for Steam indie games, Minecraft SMPs, and narrative worlds by Terra Production." />
   <meta name="theme-color" content="#030508" />
 
-  <!-- Browser Tab Icon (Favicon). Later you can replace href with "favicon.png" -->
+  <!-- Browser Tab Icon: clean white T in black square (no cyan dot). Replace href with "favicon.png" later if needed -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23030508'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23233142' stroke-width='2'/%3E%3Cpath d='M18 19H46V25H35.5V46H28.5V25H18V19Z' fill='%23EEF2F6'/%3E%3C/svg%3E" />
 
   <!-- Google Fonts -->
@@ -31,11 +31,11 @@
   </div>
 
   <!-- =========================================================
-       PRELOADER / INTRO: "THE TIMELINE SCRUB" (6.0s FLUID JOG-WHEEL)
+       PRELOADER / INTRO: "THE TIMELINE SCRUB" (DESKTOP ONLY)
        ========================================================= -->
   <div id="intro-overlay" class="intro-overlay" aria-label="Intro sequence">
     <div class="intro-topbar">
-      <span class="mono-meta">SEQ // TERRA_MASTER_CUT_V5</span>
+      <span class="mono-meta">SEQ // TERRA_MASTER_CUT_V6</span>
       <span class="mono-meta" id="intro-status">LOADING SEQUENCE...</span>
       <button id="skip-intro" class="skip-intro-btn" type="button">[ SKIP INTRO · ESC ]</button>
     </div>
@@ -55,7 +55,7 @@
           <div id="intro-scrub-label" class="intro-scrub-label mono-meta">CLIP 01 // ATMOSPHERE</div>
         </div>
 
-        <!-- 1:1 Pixel-Exact Hero Mirror (Exact same 3 layers + Hero typography + buttons) -->
+        <!-- 1:1 Pixel-Exact Hero Mirror -->
         <div id="intro-hero-mirror" class="intro-hero-mirror">
           <div class="parallax-stage-mirror">
             <img class="stage-img-sky" data-asset="sky" alt="" />
@@ -156,31 +156,25 @@
        GLOBAL 2.5D DEPTH STAGE (3 ART LAYERS + FOG + ASH PARTICLES)
        ========================================================= -->
   <div id="parallax-stage" class="parallax-stage" aria-hidden="true">
-    <!-- Layer 1: Stormy Sky & Distant Canyon -->
     <div class="depth-layer stage-layer" data-depth="0.12">
       <img class="stage-img-sky" data-asset="sky" alt="" />
     </div>
 
-    <!-- Layer 2: Drifting Atmospheric Fog -->
     <div class="depth-layer layer-fog" data-depth="0.20">
       <div class="fog-band fog-band-1"></div>
       <div class="fog-band fog-band-2"></div>
     </div>
 
-    <!-- Layer 3: Obsidian Citadel on Crag -->
     <div class="depth-layer stage-layer citadel-wrap" data-depth="0.28">
       <img class="stage-img-citadel" data-asset="citadel" alt="" />
     </div>
 
-    <!-- Layer 4: Multi-tier Ash & Dust Motes -->
     <canvas id="dust-canvas" class="depth-layer stage-canvas" data-depth="0.40"></canvas>
 
-    <!-- Layer 5: Out-of-Focus Foreground Framing Rocks -->
     <div class="depth-layer stage-layer" data-depth="0.52">
       <img class="stage-img-foreground" data-asset="foreground" alt="" />
     </div>
 
-    <!-- Moody Dark Grading Scrim for Crisp Typography -->
     <div class="stage-scrim"></div>
   </div>
 
@@ -497,6 +491,6 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js?v=6"></script>
 </body>
 </html>
