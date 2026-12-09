@@ -9,7 +9,7 @@ window.scrollTo(0, 0);
 
 const SITE_CONFIG = {
   email: "mrtir.media@gmail.com",
-  discordTag: "lord_tear", // <- Если создашь рабочий аккаунт (например terra_production), поменяй здесь
+  discordTag: "terra_production", // <- Если создашь рабочий аккаунт (например terra_production), поменяй здесь
   youtubeUrl: "https://www.youtube.com/@Terra_Production",
   assets: {
     sky: "bg-sky.png",
