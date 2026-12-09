@@ -1765,3 +1765,11 @@ img {
     left: 60px;
   }
 }
+
+/* Отключаем заставку на телефонах и сенсорных экранах */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  .intro-overlay,
+  #mobile-replay-btn {
+    display: none !important;
+  }
+}
