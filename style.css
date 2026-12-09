@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — OBSIDIAN CITADEL / DUNE SCALE (V5)
+   TERRA PRODUCTION — OBSIDIAN CITADEL / DUNE SCALE (V7)
    ========================================================================== */
 
 :root {
@@ -163,7 +163,7 @@ img {
   body.has-custom-cursor a,
   body.has-custom-cursor button,
   body.has-custom-cursor [role="button"],
-  body.has-custom-cursor .reel-card {
+  body.has-custom-cursor .reel-card.is-clickable {
     cursor: none !important;
   }
 
@@ -198,7 +198,7 @@ img {
 }
 
 /* ==========================================================================
-   2.5D PARALLAX STAGE & 3 ART LAYERS (SHARED BY HERO AND INTRO MIRROR)
+   2.5D PARALLAX STAGE & 3 ART LAYERS
    ========================================================================== */
 .parallax-stage,
 .parallax-stage-mirror {
@@ -443,7 +443,6 @@ img {
   opacity: 0;
 }
 
-/* 1:1 Hero Mirror inside Monitor */
 .intro-hero-mirror {
   position: relative;
   z-index: 3;
@@ -480,7 +479,6 @@ img {
   color: var(--accent-ice);
 }
 
-/* NLE Timeline */
 .intro-timeline {
   position: relative;
   width: min(1040px, 100%);
@@ -986,7 +984,7 @@ img {
 }
 
 /* ==========================================================================
-   SELECTED REELS & CATEGORY FILTERS
+   SELECTED REELS (1 FEATURED + 4 SMALLER GRID CARDS)
    ========================================================================== */
 .category-filters {
   display: flex;
@@ -1034,8 +1032,12 @@ img {
   grid-column: span 12;
 }
 
-.reel-card:hover {
+.reel-card.is-clickable:hover {
   border-color: rgba(56, 189, 248, 0.5);
+}
+
+.reel-card.is-locked-card {
+  opacity: 0.92;
 }
 
 .reel-media {
@@ -1058,16 +1060,20 @@ img {
   transition: transform 0.8s var(--ease-cinema), filter 0.5s ease;
 }
 
-.reel-card:hover .reel-thumb {
+.reel-card.is-clickable:hover .reel-thumb {
   transform: scale(1.045);
   filter: saturate(1) contrast(1.08) brightness(0.95);
+}
+
+.reel-card.is-locked-card .reel-thumb {
+  filter: saturate(0.6) contrast(1.05) brightness(0.65);
 }
 
 .reel-poster-fallback {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
+    radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.12) 0%, transparent 60%),
     linear-gradient(135deg, #060b12 0%, #0d1624 50%, #04070c 100%);
   display: flex;
   flex-direction: column;
@@ -1121,18 +1127,18 @@ img {
   transition: opacity 0.3s ease, transform 0.35s var(--ease-cinema);
 }
 
-.reel-card:hover .crop-mark {
+.reel-card.is-clickable:hover .crop-mark {
   opacity: 1;
 }
 
 .reel-card .crop-mark.tl { transform: translate(4px, 4px); }
-.reel-card:hover .crop-mark.tl { transform: translate(0, 0); }
+.reel-card.is-clickable:hover .crop-mark.tl { transform: translate(0, 0); }
 .reel-card .crop-mark.tr { transform: translate(-4px, 4px); }
-.reel-card:hover .crop-mark.tr { transform: translate(0, 0); }
+.reel-card.is-clickable:hover .crop-mark.tr { transform: translate(0, 0); }
 .reel-card .crop-mark.bl { transform: translate(4px, -4px); }
-.reel-card:hover .crop-mark.bl { transform: translate(0, 0); }
+.reel-card.is-clickable:hover .crop-mark.bl { transform: translate(0, 0); }
 .reel-card .crop-mark.br { transform: translate(-4px, -4px); }
-.reel-card:hover .crop-mark.br { transform: translate(0, 0); }
+.reel-card.is-clickable:hover .crop-mark.br { transform: translate(0, 0); }
 
 .reel-top-badges {
   display: flex;
@@ -1169,7 +1175,7 @@ img {
   transition: opacity 0.35s ease, transform 0.35s var(--ease-cinema), border-color 0.25s ease;
 }
 
-.reel-card:hover .reel-play-pill {
+.reel-card.is-clickable:hover .reel-play-pill {
   opacity: 1;
   transform: translateY(0);
   border-color: var(--accent-ice);
@@ -1183,6 +1189,7 @@ img {
   gap: 1.25rem;
   border-top: 1px solid var(--border-hairline);
   background: var(--bg-slate);
+  flex: 1;
 }
 
 .reel-genre {
@@ -1216,13 +1223,19 @@ img {
   transition: color 0.25s ease, border-color 0.25s ease;
 }
 
-.reel-card:hover .reel-cta-text {
+.reel-card.is-clickable:hover .reel-cta-text {
   color: var(--accent-ice);
   border-color: var(--accent-ice);
 }
 
+.reel-cta-locked {
+  white-space: nowrap;
+  font-size: 0.64rem;
+  color: var(--text-dim);
+}
+
 /* ==========================================================================
-   ACT III: ANATOMY OF A TRAILER
+   PROCESS SECTION
    ========================================================================== */
 .anatomy-timeline-wrap {
   position: relative;
@@ -1667,7 +1680,7 @@ img {
 }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS
+   RESPONSIVE BREAKPOINTS & MOBILE INTRO DISABLE
    ========================================================================== */
 @media (max-width: 1024px) {
   .main-nav,
@@ -1752,21 +1765,9 @@ img {
   .hero-bottom-bar > :last-child {
     display: none;
   }
-
-  .track-row {
-    grid-template-columns: 60px 1fr;
-  }
-
-  .timeline-ruler {
-    padding-left: 60px;
-  }
-
-  .intro-playhead {
-    left: 60px;
-  }
 }
 
-/* Отключаем заставку на телефонах и сенсорных экранах */
+/* Disable Intro completely on mobile & touchscreens */
 @media (max-width: 768px), (hover: none) and (pointer: coarse) {
   .intro-overlay,
   #mobile-replay-btn {
