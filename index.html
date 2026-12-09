@@ -7,7 +7,7 @@
   <meta name="description" content="Every story deserves a blockbuster trailer. Cinematic trailers for Steam indie games, Minecraft SMPs, and narrative worlds by Terra Production." />
   <meta name="theme-color" content="#030508" />
 
-  <!-- Google Fonts: Barlow Condensed (Monumental Display), IBM Plex Sans (Editorial), JetBrains Mono (Timecodes) -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -20,35 +20,33 @@
   <div class="film-grain" aria-hidden="true"></div>
   <div class="lens-vignette" aria-hidden="true"></div>
 
-  <!-- Custom Minimalist Cinema Cursor (Desktop Pointer Only) -->
+  <!-- Custom Precision Triangle Cursor (Desktop Pointer Only) -->
   <div id="cinema-cursor" class="cinema-cursor" aria-hidden="true">
-    <span class="cursor-dot"></span>
-    <span class="cursor-ring">
-      <span class="cursor-label"></span>
-    </span>
+    <svg class="cursor-triangle" width="18" height="18" viewBox="0 0 20 20" fill="none">
+      <path d="M2 2L17 8.5L8.5 17L2 2Z" fill="currentColor" stroke="#030508" stroke-width="1.2" stroke-linejoin="miter"/>
+    </svg>
   </div>
 
   <!-- =========================================================
-       PRELOADER / INTRO: "THE TIMELINE SCRUB"
+       PRELOADER / INTRO: "THE TIMELINE SCRUB" (~4.9s)
        ========================================================= -->
   <div id="intro-overlay" class="intro-overlay" aria-label="Intro sequence">
     <div class="intro-topbar">
       <span class="mono-meta">SEQ // TERRA_MASTER_CUT_V4</span>
-      <span class="mono-meta" id="intro-status">SCRUBBING TIMELINE...</span>
+      <span class="mono-meta" id="intro-status">INITIALIZING TIMELINE...</span>
       <button id="skip-intro" class="skip-intro-btn" type="button">[ SKIP INTRO · ESC ]</button>
     </div>
 
-    <!-- Program Monitor (scales smoothly into the main Hero viewport) -->
+    <!-- Program Monitor -->
     <div class="intro-monitor-wrap">
       <div id="intro-monitor" class="intro-monitor">
-        <!-- Viewfinder crop marks -->
         <span class="crop-mark tl"></span>
         <span class="crop-mark tr"></span>
         <span class="crop-mark bl"></span>
         <span class="crop-mark br"></span>
 
-        <!-- Atmospheric scrub flash layers -->
         <div id="intro-scrub-flash" class="intro-scrub-flash"></div>
+        <div id="intro-scrub-label" class="intro-scrub-label mono-meta"></div>
 
         <!-- Locked Hero Preview inside Monitor -->
         <div id="intro-locked-preview" class="intro-locked-preview">
@@ -76,20 +74,18 @@
       </div>
 
       <div class="timeline-tracks">
-        <!-- Playhead Beam -->
         <div id="intro-playhead" class="intro-playhead">
           <div class="playhead-head"></div>
           <div class="playhead-line"></div>
         </div>
 
-        <!-- V1 Track -->
         <div class="track-row">
           <div class="track-label mono-meta">V1 // PIC</div>
           <div class="track-lane">
-            <div class="clip-block" style="left: 2%; width: 22%;">
+            <div class="clip-block" id="clip-1" style="left: 2%; width: 22%;">
               <span class="mono-meta">01_COLD_OPEN</span>
             </div>
-            <div class="clip-block" style="left: 25%; width: 32%;">
+            <div class="clip-block" id="clip-2" style="left: 25%; width: 32%;">
               <span class="mono-meta">02_ESCALATION_CUT</span>
             </div>
             <div id="target-clip" class="clip-block clip-target" style="left: 58%; width: 34%;">
@@ -99,7 +95,6 @@
           </div>
         </div>
 
-        <!-- A1 Track -->
         <div class="track-row">
           <div class="track-label mono-meta">A1 // SFX</div>
           <div class="track-lane waveform-lane">
@@ -107,7 +102,6 @@
           </div>
         </div>
 
-        <!-- A2 Track -->
         <div class="track-row">
           <div class="track-label mono-meta">A2 // SUB</div>
           <div class="track-lane waveform-lane">
@@ -119,55 +113,85 @@
   </div>
 
   <!-- =========================================================
-       GLOBAL 2.5D DEPTH STAGE (Dune-scale Parallax + Canvas Dust)
+       GLOBAL 2.5D DEPTH STAGE (High-Contrast Dune Parallax + Dust)
        ========================================================= -->
   <div id="parallax-stage" class="parallax-stage" aria-hidden="true">
-    <!-- Layer 0: Abyssal Sky & Cold Horizon Glow -->
-    <div class="depth-layer layer-sky" data-depth="0.05"></div>
+    <!-- Layer 0: Backlit Sky, Halo & Atmospheric Horizon -->
+    <div class="depth-layer layer-sky" data-depth="0.08">
+      <div class="sky-eclipse-glow"></div>
+      <div class="sky-horizon-grid"></div>
+    </div>
 
-    <!-- Layer 1: Colossal Atmospheric Monolith / Horizon Silhouette (SVG) -->
-    <div class="depth-layer layer-monoliths" data-depth="0.14">
-      <svg class="monolith-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <!-- Layer 1: Distant Backlit Mountain Ridges -->
+    <div class="depth-layer layer-mountains-far" data-depth="0.18">
+      <svg class="stage-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <linearGradient id="ridgeFar" x1="960" y1="420" x2="960" y2="1080" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#0b1521" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#030508" stop-opacity="1"/>
-          </linearGradient>
-          <linearGradient id="ridgeMid" x1="960" y1="540" x2="960" y2="1080" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#060b12" stop-opacity="0.95"/>
-            <stop offset="100%" stop-color="#030508" stop-opacity="1"/>
-          </linearGradient>
-          <linearGradient id="monolithCore" x1="960" y1="300" x2="960" y2="950" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#112233" stop-opacity="0.6"/>
-            <stop offset="55%" stop-color="#05080d" stop-opacity="0.98"/>
-            <stop offset="100%" stop-color="#030508" stop-opacity="1"/>
+          <linearGradient id="farRidgeFill" x1="960" y1="360" x2="960" y2="1080" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#142d47"/>
+            <stop offset="45%" stop-color="#0a1624"/>
+            <stop offset="100%" stop-color="#030508"/>
           </linearGradient>
         </defs>
-        <!-- Distant colossal terrain -->
-        <path d="M-100 1080 L-100 720 L180 650 L420 710 L690 560 L860 630 L1080 510 L1320 640 L1580 580 L1820 670 L2020 620 L2020 1080 Z" fill="url(#ridgeFar)"/>
-        <!-- Central monumental monolith spire -->
-        <path d="M895 860 L928 360 L960 325 L992 360 L1025 860 Z" fill="url(#monolithCore)"/>
-        <!-- Midground obsidian ridges -->
-        <path d="M-100 1080 L-100 840 L260 760 L540 830 L820 730 L1140 790 L1460 700 L1760 800 L2020 750 L2020 1080 Z" fill="url(#ridgeMid)"/>
+        <path d="M-120 1080 L-120 690 L140 590 L380 675 L640 495 L830 585 L1085 450 L1340 595 L1610 510 L1850 630 L2040 560 L2040 1080 Z"
+              fill="url(#farRidgeFill)"
+              stroke="rgba(125, 211, 252, 0.28)"
+              stroke-width="1.5"/>
       </svg>
     </div>
 
-    <!-- Layer 2: Autonomous Drifting Volumetric Fog & Anamorphic Horizon Ray -->
-    <div class="depth-layer layer-fog" data-depth="0.24">
+    <!-- Layer 2: Volumetric Drifting Fog & Anamorphic Horizon Flare -->
+    <div class="depth-layer layer-fog" data-depth="0.28">
       <div class="fog-band fog-band-1"></div>
       <div class="fog-band fog-band-2"></div>
       <div class="anamorphic-horizon"></div>
     </div>
 
-    <!-- Layer 3: Multi-depth Dust / Ash Motes Canvas -->
-    <canvas id="dust-canvas" class="depth-layer dust-canvas" data-depth="0.38"></canvas>
+    <!-- Layer 3: Midground Monumental Monolith & Obsidian Citadel -->
+    <div class="depth-layer layer-monolith-mid" data-depth="0.38">
+      <svg class="stage-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="midMonolith" x1="960" y1="220" x2="960" y2="980" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#1b3a57"/>
+            <stop offset="45%" stop-color="#08121d"/>
+            <stop offset="100%" stop-color="#030508"/>
+          </linearGradient>
+          <linearGradient id="midRidgeFill" x1="960" y1="580" x2="960" y2="1080" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0b1826"/>
+            <stop offset="100%" stop-color="#030508"/>
+          </linearGradient>
+        </defs>
+        <!-- Central Towering Monolith -->
+        <path d="M885 900 L922 250 L960 205 L998 250 L1035 900 Z"
+              fill="url(#midMonolith)"
+              stroke="rgba(56, 189, 248, 0.38)"
+              stroke-width="1.5"/>
+        <!-- Glowing Energy Core Slit in the Monolith -->
+        <line x1="960" y1="265" x2="960" y2="620" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.65"/>
+        <!-- Midground Ridges -->
+        <path d="M-120 1080 L-120 800 L240 695 L530 785 L810 660 L1145 735 L1460 635 L1760 755 L2040 690 L2040 1080 Z"
+              fill="url(#midRidgeFill)"
+              stroke="rgba(148, 197, 238, 0.18)"
+              stroke-width="1.2"/>
+      </svg>
+    </div>
+
+    <!-- Layer 4: Foreground Framing Rocks (Fastest Depth Plane) -->
+    <div class="depth-layer layer-foreground" data-depth="0.58">
+      <svg class="stage-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M-140 1080 L-140 780 L120 845 L390 980 L480 1080 Z" fill="#030508" stroke="rgba(56, 189, 248, 0.14)" stroke-width="1"/>
+        <path d="M2060 1080 L2060 740 L1780 830 L1490 990 L1380 1080 Z" fill="#030508" stroke="rgba(56, 189, 248, 0.14)" stroke-width="1"/>
+      </svg>
+    </div>
+
+    <!-- Layer 5: Multi-tier Dust & Embers Particle Canvas -->
+    <canvas id="dust-canvas" class="depth-layer dust-canvas" data-depth="0.48"></canvas>
   </div>
 
   <!-- =========================================================
        STICKY NAVIGATION HEADER
        ========================================================= -->
   <header id="site-header" class="site-header">
-    <a href="#hero" class="brand-lockup" data-cursor="TOP">
+    <a href="#hero" class="brand-lockup">
       <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M3 19L10.5 5L14.5 12.5L17 8.5L21 19H3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"/>
         <circle cx="17" cy="5.5" r="1.2" fill="#38BDF8"/>
@@ -176,17 +200,17 @@
     </a>
 
     <nav class="main-nav" aria-label="Primary navigation">
-      <a href="#reels" class="nav-link" data-cursor="VIEW"><span class="nav-idx">01</span>REELS</a>
-      <a href="#anatomy" class="nav-link" data-cursor="VIEW"><span class="nav-idx">02</span>PROCESS</a>
-      <a href="#services" class="nav-link" data-cursor="VIEW"><span class="nav-idx">03</span>SERVICES</a>
-      <a href="#contact" class="nav-link" data-cursor="VIEW"><span class="nav-idx">04</span>CONTACT</a>
+      <a href="#reels" class="nav-link"><span class="nav-idx">01</span>REELS</a>
+      <a href="#anatomy" class="nav-link"><span class="nav-idx">02</span>PROCESS</a>
+      <a href="#services" class="nav-link"><span class="nav-idx">03</span>SERVICES</a>
+      <a href="#contact" class="nav-link"><span class="nav-idx">04</span>CONTACT</a>
     </nav>
 
     <div class="header-right">
-      <button id="replay-intro-btn" class="replay-btn mono-meta" type="button" data-cursor="REPLAY">
+      <button id="replay-intro-btn" class="replay-btn mono-meta" type="button">
         REPLAY INTRO
       </button>
-      <a href="#contact" class="status-pill mono-meta" data-cursor="BOOK">
+      <a href="#contact" class="status-pill mono-meta">
         <span class="status-dot"></span>
         BOOKING OPEN
       </a>
@@ -218,7 +242,7 @@
 
     <!-- ACT I: HERO / THE WORLD -->
     <section id="hero" class="hero-section">
-      <div class="hero-inner depth-layer" data-depth="0.18">
+      <div class="hero-inner depth-layer" data-depth="0.22">
         <div class="hero-kicker">
           <span class="mono-meta">DIRECTING · TRAILER EDITING · SOUND DESIGN</span>
         </div>
@@ -235,13 +259,13 @@
         </div>
 
         <div class="hero-actions">
-          <a href="#reels" class="btn-primary" data-cursor="WATCH">
+          <a href="#reels" class="btn-primary">
             <span>WATCH SELECTED REELS</span>
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
               <path d="M3 8H13M13 8L9 4M13 8L9 12" stroke="currentColor" stroke-width="1.4"/>
             </svg>
           </a>
-          <a href="#contact" class="btn-ghost" data-cursor="INQUIRE">
+          <a href="#contact" class="btn-ghost">
             <span>COMMISSION A TRAILER</span>
           </a>
         </div>
@@ -274,12 +298,11 @@
           </div>
         </div>
 
-        <!-- Portfolio Grid (Populated dynamically from PORTFOLIO_CONFIG in script.js) -->
         <div id="reels-grid" class="reels-grid"></div>
       </div>
     </section>
 
-    <!-- ACT III: ANATOMY OF A TRAILER (3-ACT PACING & METHODOLOGY) -->
+    <!-- ACT III: ANATOMY OF A TRAILER -->
     <section id="anatomy" class="section-block anatomy-section">
       <div class="container">
         <div class="section-header">
@@ -292,7 +315,6 @@
           </p>
         </div>
 
-        <!-- Scroll-driven Playhead Sequence -->
         <div class="anatomy-timeline-wrap">
           <div class="anatomy-progress-track">
             <div id="anatomy-progress-fill" class="anatomy-progress-fill"></div>
@@ -413,14 +435,14 @@
         <div class="contact-grid">
           <div class="contact-item">
             <span class="contact-label mono-meta">DIRECT EMAIL</span>
-            <a id="contact-email-link" href="mailto:mrtir.media@gmail.com" class="contact-value" data-cursor="EMAIL">
+            <a id="contact-email-link" href="mailto:mrtir.media@gmail.com" class="contact-value">
               mrtir.media@gmail.com
             </a>
           </div>
 
           <div class="contact-item">
             <span class="contact-label mono-meta">DISCORD (1-CLICK COPY)</span>
-            <button id="copy-discord-btn" class="contact-value contact-copy-btn" type="button" data-cursor="COPY">
+            <button id="copy-discord-btn" class="contact-value contact-copy-btn" type="button">
               <span id="discord-handle-text">terra_production</span>
               <span id="discord-copy-badge" class="copy-badge mono-meta">COPY</span>
             </button>
@@ -428,7 +450,7 @@
 
           <div class="contact-item">
             <span class="contact-label mono-meta">YOUTUBE CHANNEL</span>
-            <a id="contact-yt-link" href="https://www.youtube.com/@Terra_Production" target="_blank" rel="noopener noreferrer" class="contact-value" data-cursor="OPEN">
+            <a id="contact-yt-link" href="https://www.youtube.com/@Terra_Production" target="_blank" rel="noopener noreferrer" class="contact-value">
               @Terra_Production ↗
             </a>
           </div>
@@ -443,21 +465,20 @@
   </main>
 
   <!-- =========================================================
-       CINEMA PLAYER MODAL (Watch Selected Reels On-Site)
+       CINEMA PLAYER MODAL (data-lenis-prevent enables native wheel scroll)
        ========================================================= -->
-  <div id="cinema-modal" class="cinema-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title">
+  <div id="cinema-modal" class="cinema-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title" data-lenis-prevent>
     <div class="cinema-modal-backdrop" id="modal-backdrop"></div>
 
-    <div class="cinema-modal-shell">
+    <div class="cinema-modal-shell" data-lenis-prevent>
       <div class="cinema-modal-topbar">
         <div class="mono-meta" id="modal-meta-top">REEL 01 // 01:35 · 2.39:1</div>
-        <button id="modal-close-btn" class="modal-close-btn mono-meta" type="button" data-cursor="CLOSE">
+        <button id="modal-close-btn" class="modal-close-btn mono-meta" type="button">
           [ CLOSE · ESC ]
         </button>
       </div>
 
       <div class="cinema-stage">
-        <!-- YouTube Embed or Production Dossier Fallback -->
         <div id="modal-player-frame" class="modal-player-frame"></div>
       </div>
 
@@ -481,7 +502,7 @@
     </div>
   </div>
 
-  <!-- Libraries via CDN: Lenis (Smooth Scroll) & GSAP + ScrollTrigger -->
+  <!-- CDN Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
