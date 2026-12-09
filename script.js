@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V3)
    ========================================================================== */
 
 const SITE_CONFIG = {
@@ -163,7 +163,7 @@ function formatTimecode(progressNormalized, maxSeconds = 95) {
 }
 
 /* ==========================================================================
-   INTRO SEQUENCE: "THE TIMELINE SCRUB" (~4.9s DELIBERATE PACING)
+   INTRO SEQUENCE: "THE TIMELINE SCRUB" (~4.9s)
    ========================================================================== */
 function buildIntroWaveforms() {
   const a1 = document.getElementById("waveform-a1");
@@ -217,7 +217,6 @@ function createIntroTimeline(lenis) {
     const clamped = Math.max(0, Math.min(1, normProgress));
     if (tcDisplay) tcDisplay.textContent = formatTimecode(clamped);
 
-    // Highlight active clip under playhead
     clip1.classList.toggle("is-scanning", clamped >= 0.02 && clamped < 0.24);
     clip2.classList.toggle("is-scanning", clamped >= 0.25 && clamped < 0.57);
 
@@ -287,15 +286,12 @@ function createIntroTimeline(lenis) {
 
     masterTl = gsap.timeline({ onComplete: finishIntro });
 
-    // Beat 1 (0.0s - 0.8s): Clean Timeline Draw
     masterTl
       .to(ruler, { scaleX: 1, opacity: 1, duration: 0.65, ease: "power3.out" })
       .to(playhead, { opacity: 1, duration: 0.35 }, "<0.25")
       .add(() => {
         statusEl.textContent = "SCRUBBING SEQUENCE...";
       })
-
-      // Beat 2A: Scrub into 01_COLD_OPEN & 02_ESCALATION (0.8s - 1.75s)
       .to(scrubState, {
         p: 0.36,
         duration: 0.85,
@@ -311,8 +307,6 @@ function createIntroTimeline(lenis) {
       .to(scrubLabel, { opacity: 0.75, duration: 0.25 }, "<")
       .to(scrubFlash, { opacity: 0.45, xPercent: 25, duration: 0.35, ease: "power1.out" }, "<")
       .to([scrubFlash, scrubLabel], { opacity: 0, duration: 0.25 })
-
-      // Beat 2B: Fast Scrub Overshoot past target marker (to 84%)
       .to(scrubState, {
         p: 0.84,
         duration: 0.72,
@@ -329,8 +323,6 @@ function createIntroTimeline(lenis) {
       .to(scrubLabel, { opacity: 0.75, duration: 0.2 }, "<")
       .to(scrubFlash, { opacity: 0.55, xPercent: 60, duration: 0.28 }, "<")
       .to([scrubFlash, scrubLabel], { opacity: 0, duration: 0.2 })
-
-      // Beat 2C: Human hesitation, then smooth pullback to 68.5%
       .to(scrubState, {
         p: 0.685,
         duration: 0.58,
@@ -341,8 +333,6 @@ function createIntroTimeline(lenis) {
           updatePlayheadVisuals(scrubState.p);
         }
       })
-
-      // Beat 3: Frame Lock (0.85s hold)
       .add(() => {
         clip1.classList.remove("is-scanning");
         clip2.classList.remove("is-scanning");
@@ -351,8 +341,6 @@ function createIntroTimeline(lenis) {
       })
       .to(monitor, { borderColor: "rgba(56, 189, 248, 0.65)", duration: 0.35 })
       .to(lockedPreview, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, "<")
-
-      // Beat 4: Silky Expansion into Hero (1.2s)
       .to(timelineWrap, { y: 55, opacity: 0, duration: 0.65, ease: "power2.in" }, "+=0.55")
       .to(
         monitor,
@@ -381,7 +369,7 @@ function createIntroTimeline(lenis) {
 }
 
 /* ==========================================================================
-   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG (CURSOR + CONTINUOUS DRIFT)
+   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG
    ========================================================================== */
 function initParallaxCamera() {
   const layers = document.querySelectorAll("[data-depth]");
@@ -405,7 +393,6 @@ function initParallaxCamera() {
     });
   }
 
-  // Combine cursor pan + constant subtle floating crane drift every frame
   gsap.ticker.add((time) => {
     const driftX = Math.sin(time * 0.45) * 0.32;
     const driftY = Math.cos(time * 0.32) * 0.22;
@@ -421,7 +408,7 @@ function initParallaxCamera() {
 }
 
 /* ==========================================================================
-   CANVAS ATMOSPHERIC DUST & EMBERS (VISIBLE 3-DEPTH PARTICLES)
+   CANVAS ATMOSPHERIC DUST & EMBERS
    ========================================================================== */
 function initDustParticles() {
   const canvas = document.getElementById("dust-canvas");
@@ -781,8 +768,12 @@ function initCustomCursor() {
   document.body.classList.add("has-custom-cursor");
 
   window.addEventListener("mousemove", (e) => {
-    // Direct GPU transform: crisp, instant response without floaty lag
+    cursor.style.opacity = "1";
     cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+  });
+
+  document.addEventListener("mouseleave", () => {
+    cursor.style.opacity = "0";
   });
 
   bindCursorHoverTargets();
