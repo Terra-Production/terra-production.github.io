@@ -1,11 +1,18 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V3)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V4)
    ========================================================================== */
+
+// Force browser to always start at the top on page refresh
+if ("scrollRestoration" in history) {
+  history.scrollRestoration = "manual";
+}
+window.scrollTo(0, 0);
 
 const SITE_CONFIG = {
   email: "mrtir.media@gmail.com",
   discordTag: "terra_production", // <- Вставь сюда свой точный Discord тег
-  youtubeUrl: "https://www.youtube.com/@Terra_Production"
+  youtubeUrl: "https://www.youtube.com/@Terra_Production",
+  customHeroBgUrl: "" // <- Если сгенерируешь картинку фона (например "bg.jpg"), впиши имя файла сюда
 };
 
 const PORTFOLIO_REELS = [
@@ -71,6 +78,7 @@ const PORTFOLIO_REELS = [
    INITIALIZATION
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
+  window.scrollTo(0, 0);
   gsap.registerPlugin(ScrollTrigger);
 
   applySiteConfig();
@@ -81,6 +89,7 @@ document.addEventListener("DOMContentLoaded", () => {
     wheelMultiplier: 0.95
   });
   lenis.stop();
+  lenis.scrollTo(0, { immediate: true });
 
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => {
@@ -94,6 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initCinemaModal(lenis);
   initNavigation(lenis);
   initCustomCursor();
+  initProceduralLandscape();
   initParallaxCamera();
   initDustParticles();
   initScrollAnimations();
@@ -105,6 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileReplayBtn = document.getElementById("mobile-replay-btn");
   const replayHandler = () => {
     closeMobileDrawer();
+    window.scrollTo(0, 0);
     lenis.scrollTo(0, { immediate: true });
     introController.replay();
   };
@@ -120,6 +131,7 @@ function applySiteConfig() {
   const discordText = document.getElementById("discord-handle-text");
   const ytLink = document.getElementById("contact-yt-link");
   const yearEl = document.getElementById("current-year");
+  const customBg = document.getElementById("custom-hero-bg");
 
   if (emailLink) {
     emailLink.href = `mailto:${SITE_CONFIG.email}`;
@@ -133,6 +145,10 @@ function applySiteConfig() {
   }
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
+  }
+  if (customBg && SITE_CONFIG.customHeroBgUrl.trim() !== "") {
+    customBg.style.backgroundImage = `url('${SITE_CONFIG.customHeroBgUrl}')`;
+    customBg.style.opacity = "0.75";
   }
 
   const copyBtn = document.getElementById("copy-discord-btn");
@@ -163,7 +179,7 @@ function formatTimecode(progressNormalized, maxSeconds = 95) {
 }
 
 /* ==========================================================================
-   INTRO SEQUENCE: "THE TIMELINE SCRUB" (~4.9s)
+   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB + 1:1 HERO MIRROR
    ========================================================================== */
 function buildIntroWaveforms() {
   const a1 = document.getElementById("waveform-a1");
@@ -199,9 +215,10 @@ function createIntroTimeline(lenis) {
   const targetClip = document.getElementById("target-clip");
   const tcDisplay = document.getElementById("intro-tc");
   const statusEl = document.getElementById("intro-status");
-  const scrubFlash = document.getElementById("intro-scrub-flash");
+  const frame1 = document.getElementById("intro-frame-1");
+  const frame2 = document.getElementById("intro-frame-2");
   const scrubLabel = document.getElementById("intro-scrub-label");
-  const lockedPreview = document.getElementById("intro-locked-preview");
+  const heroMirror = document.getElementById("intro-hero-mirror");
   const skipBtn = document.getElementById("skip-intro");
   const waveBars = Array.from(document.querySelectorAll("#waveform-a1 .wave-bar, #waveform-a2 .wave-bar"));
 
@@ -213,12 +230,42 @@ function createIntroTimeline(lenis) {
     return lane ? lane.clientWidth : 600;
   };
 
-  const updatePlayheadVisuals = (normProgress) => {
-    const clamped = Math.max(0, Math.min(1, normProgress));
+  // Smooth C1-continuous jog-wheel trajectory (zero stops, zero jerks)
+  // Sweeps smoothly from 0 -> overshoots gently to ~0.78 -> glides back onto 0.685
+  const getJogWheelPosition = (u) => {
+    const smooth = u * u * (3 - 2 * u);
+    return 0.685 * smooth + 0.38 * Math.pow(u, 1.3) * Math.sin(Math.PI * u);
+  };
+
+  const updateScrubVisuals = (pos, u) => {
+    const clamped = Math.max(0, Math.min(1, pos));
     if (tcDisplay) tcDisplay.textContent = formatTimecode(clamped);
 
-    clip1.classList.toggle("is-scanning", clamped >= 0.02 && clamped < 0.24);
-    clip2.classList.toggle("is-scanning", clamped >= 0.25 && clamped < 0.57);
+    clip1.classList.toggle("is-scanning", clamped >= 0.02 && clamped < 0.27);
+    clip2.classList.toggle("is-scanning", clamped >= 0.27 && clamped < 0.57);
+
+    // Real footage crossfades inside monitor based on playhead position
+    if (clamped < 0.28) {
+      frame1.style.opacity = String(Math.min(0.85, clamped * 4.5));
+      frame1.style.transform = `scale(${1.05 + clamped * 0.25})`;
+      frame2.style.opacity = "0";
+      scrubLabel.textContent = "CLIP 01 // COLD_OPEN_SCENE";
+      scrubLabel.style.opacity = "0.75";
+    } else if (clamped < 0.58) {
+      const local = (clamped - 0.28) / 0.3;
+      frame1.style.opacity = String(Math.max(0, 0.85 - local * 1.1));
+      frame2.style.opacity = String(Math.min(0.9, local * 1.4));
+      frame2.style.transform = `scale(${1.22 + local * 0.14})`;
+      scrubLabel.textContent = "CLIP 02 // ESCALATION_PACE";
+      scrubLabel.style.opacity = "0.75";
+    } else {
+      const local = Math.min(1, (clamped - 0.58) / 0.18);
+      frame1.style.opacity = "0";
+      frame2.style.opacity = String(Math.max(0, 0.85 * (1 - local)));
+      heroMirror.style.opacity = String(local * 0.95);
+      scrubLabel.textContent = u > 0.88 ? "SEEKING HERO CUE..." : "CLIP 03 // TERRA_MASTER";
+      scrubLabel.style.opacity = String(Math.max(0, 0.7 * (1 - local)));
+    }
 
     const barPerTrack = 72;
     const activeIndex = Math.floor(clamped * barPerTrack);
@@ -237,6 +284,8 @@ function createIntroTimeline(lenis) {
     isFinished = true;
     document.body.classList.remove("is-intro-active");
     overlay.style.display = "none";
+    window.scrollTo(0, 0);
+    lenis.scrollTo(0, { immediate: true });
     lenis.start();
     ScrollTrigger.refresh();
   };
@@ -260,93 +309,76 @@ function createIntroTimeline(lenis) {
   const buildAndRun = () => {
     isFinished = false;
     document.body.classList.add("is-intro-active");
+    window.scrollTo(0, 0);
     lenis.stop();
+    lenis.scrollTo(0, { immediate: true });
+
+    const rect = monitor.getBoundingClientRect();
+    const expandScale = Math.max(
+      window.innerWidth / Math.max(rect.width, 1),
+      window.innerHeight / Math.max(rect.height, 1)
+    );
 
     overlay.style.display = "flex";
     gsap.set(overlay, { opacity: 1 });
     gsap.set(monitor, { scale: 1, opacity: 1, borderColor: "rgba(238,242,246,0.12)" });
+    // Mirror starts scaled down proportionally so when monitor zooms by expandScale, it lands 1:1 with real Hero!
+    gsap.set(heroMirror, { scale: 1 / expandScale, opacity: 0 });
     gsap.set(timelineWrap, { y: 0, opacity: 1 });
     gsap.set(ruler, { scaleX: 0, opacity: 0 });
     gsap.set(playhead, { x: 0, opacity: 0 });
-    gsap.set(lockedPreview, { opacity: 0, scale: 0.96 });
-    gsap.set(scrubFlash, { opacity: 0, xPercent: -30 });
-    gsap.set(scrubLabel, { opacity: 0 });
+    gsap.set([frame1, frame2, scrubLabel], { opacity: 0 });
+
     clip1.classList.remove("is-scanning");
     clip2.classList.remove("is-scanning");
     targetClip.classList.remove("is-locked");
     statusEl.textContent = "INITIALIZING TIMELINE...";
-    updatePlayheadVisuals(0);
+    if (tcDisplay) tcDisplay.textContent = "00:00:00:00";
 
     const laneW = getTrackWidth();
-    const scrubState = { p: 0 };
-
-    const rect = monitor.getBoundingClientRect();
-    const expandScale =
-      Math.max(window.innerWidth / Math.max(rect.width, 1), window.innerHeight / Math.max(rect.height, 1)) * 1.15;
+    const jog = { u: 0 };
 
     masterTl = gsap.timeline({ onComplete: finishIntro });
 
+    // Beat 1 (0.0s - 0.85s): Smooth Timeline & Monitor Init
     masterTl
-      .to(ruler, { scaleX: 1, opacity: 1, duration: 0.65, ease: "power3.out" })
-      .to(playhead, { opacity: 1, duration: 0.35 }, "<0.25")
+      .to(ruler, { scaleX: 1, opacity: 1, duration: 0.75, ease: "power3.out" })
+      .to(playhead, { opacity: 1, duration: 0.45 }, "<0.25")
       .add(() => {
         statusEl.textContent = "SCRUBBING SEQUENCE...";
       })
-      .to(scrubState, {
-        p: 0.36,
-        duration: 0.85,
-        ease: "power2.inOut",
+
+      // Beat 2 (0.85s - 4.05s): ONE Continuous Smooth Jog-Wheel Scrub (3.2s)
+      .to(jog, {
+        u: 1,
+        duration: 3.2,
+        ease: "sine.inOut",
         onUpdate: () => {
-          gsap.set(playhead, { x: scrubState.p * laneW });
-          updatePlayheadVisuals(scrubState.p);
+          const pos = getJogWheelPosition(jog.u);
+          gsap.set(playhead, { x: pos * laneW });
+          updateScrubVisuals(pos, jog.u);
         }
       })
-      .add(() => {
-        scrubLabel.textContent = "PREVIEW // 02_ESCALATION_CUT";
-      }, "<0.35")
-      .to(scrubLabel, { opacity: 0.75, duration: 0.25 }, "<")
-      .to(scrubFlash, { opacity: 0.45, xPercent: 25, duration: 0.35, ease: "power1.out" }, "<")
-      .to([scrubFlash, scrubLabel], { opacity: 0, duration: 0.25 })
-      .to(scrubState, {
-        p: 0.84,
-        duration: 0.72,
-        delay: 0.15,
-        ease: "power3.inOut",
-        onUpdate: () => {
-          gsap.set(playhead, { x: scrubState.p * laneW });
-          updatePlayheadVisuals(scrubState.p);
-        }
-      })
-      .add(() => {
-        scrubLabel.textContent = "SEEKING MASTER CUE...";
-      }, "<0.15")
-      .to(scrubLabel, { opacity: 0.75, duration: 0.2 }, "<")
-      .to(scrubFlash, { opacity: 0.55, xPercent: 60, duration: 0.28 }, "<")
-      .to([scrubFlash, scrubLabel], { opacity: 0, duration: 0.2 })
-      .to(scrubState, {
-        p: 0.685,
-        duration: 0.58,
-        delay: 0.24,
-        ease: "power3.out",
-        onUpdate: () => {
-          gsap.set(playhead, { x: scrubState.p * laneW });
-          updatePlayheadVisuals(scrubState.p);
-        }
-      })
+
+      // Beat 3 (4.05s - 4.80s): Frame Lock & Crisp Focus (0.75s)
       .add(() => {
         clip1.classList.remove("is-scanning");
         clip2.classList.remove("is-scanning");
         targetClip.classList.add("is-locked");
         statusEl.textContent = "FRAME LOCKED // MASTER READY";
+        if (tcDisplay) tcDisplay.textContent = "00:01:22:00";
       })
-      .to(monitor, { borderColor: "rgba(56, 189, 248, 0.65)", duration: 0.35 })
-      .to(lockedPreview, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, "<")
-      .to(timelineWrap, { y: 55, opacity: 0, duration: 0.65, ease: "power2.in" }, "+=0.55")
+      .to(monitor, { borderColor: "rgba(56, 189, 248, 0.55)", duration: 0.35 })
+      .to(heroMirror, { opacity: 1, duration: 0.45, ease: "power2.out" }, "<")
+
+      // Beat 4 (4.80s - 6.00s): Seamless 1:1 Expansion Into Real Hero (1.2s)
+      .to(timelineWrap, { y: 50, opacity: 0, duration: 0.65, ease: "power2.in" }, "+=0.35")
       .to(
         monitor,
         {
           scale: expandScale,
-          duration: 1.1,
+          borderColor: "rgba(56, 189, 248, 0)",
+          duration: 1.05,
           ease: "power3.inOut"
         },
         "<0.05"
@@ -355,10 +387,10 @@ function createIntroTimeline(lenis) {
         overlay,
         {
           opacity: 0,
-          duration: 0.6,
+          duration: 0.55,
           ease: "power2.out"
         },
-        "-=0.5"
+        "-=0.45"
       );
   };
 
@@ -366,6 +398,180 @@ function createIntroTimeline(lenis) {
     play: buildAndRun,
     replay: buildAndRun
   };
+}
+
+/* ==========================================================================
+   PROCEDURAL SMOKED OBSIDIAN FORTRESS & FRACTAL RIDGE CANVAS
+   ========================================================================== */
+function initProceduralLandscape() {
+  const farCanvas = document.getElementById("canvas-far-ridge");
+  const fortCanvas = document.getElementById("canvas-fortress");
+  if (!farCanvas || !fortCanvas) return;
+
+  // Deterministic pseudo-random so ridge shape is stable across resizes
+  const seededNoise = (x, seed = 42) => {
+    const n = Math.sin(x * 12.9898 + seed * 78.233) * 43758.5453;
+    return n - Math.floor(n);
+  };
+
+  const fractalHeight = (normX, octaves = 5, seed = 10) => {
+    let val = 0;
+    let amp = 0.5;
+    let freq = 2.2;
+    for (let o = 0; o < octaves; o++) {
+      const x = normX * freq;
+      const i = Math.floor(x);
+      const f = x - i;
+      const smoothF = f * f * (3 - 2 * f);
+      const a = seededNoise(i, seed + o * 17);
+      const b = seededNoise(i + 1, seed + o * 17);
+      val += (a + (b - a) * smoothF) * amp;
+      amp *= 0.48;
+      freq *= 2.15;
+    }
+    return val;
+  };
+
+  const drawFarRidge = () => {
+    const w = (farCanvas.width = farCanvas.offsetWidth);
+    const h = (farCanvas.height = farCanvas.offsetHeight);
+    const ctx = farCanvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle cold smoked slate mountain ridge — zero harsh outlines
+    const grad = ctx.createLinearGradient(0, h * 0.44, 0, h);
+    grad.addColorStop(0, "rgba(24, 36, 50, 0.85)");
+    grad.addColorStop(0.45, "rgba(10, 16, 24, 0.94)");
+    grad.addColorStop(1, "rgba(3, 5, 8, 1)");
+
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    const step = 4;
+    for (let x = 0; x <= w; x += step) {
+      const nx = x / w;
+      const valleyDip = Math.sin(nx * Math.PI) * 0.08;
+      const n = fractalHeight(nx, 6, 19);
+      const y = h * (0.64 - n * 0.24 - valleyDip);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+  };
+
+  const drawFortressAndCrag = () => {
+    const w = (fortCanvas.width = fortCanvas.offsetWidth);
+    const h = (fortCanvas.height = fortCanvas.offsetHeight);
+    const ctx = fortCanvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const baseCragY = h * 0.62;
+    const scale = Math.min(w / 1440, 1.15);
+
+    // 1) Central Brutalist Fortress Silhouette
+    ctx.save();
+    ctx.translate(cx, baseCragY);
+    ctx.scale(scale, scale);
+
+    const fortGrad = ctx.createLinearGradient(0, -230, 0, 180);
+    fortGrad.addColorStop(0, "#121b26");
+    fortGrad.addColorStop(0.55, "#080d14");
+    fortGrad.addColorStop(1, "#030508");
+
+    ctx.fillStyle = fortGrad;
+
+    // Outer stepped bastion walls
+    ctx.beginPath();
+    ctx.moveTo(-210, 120);
+    ctx.lineTo(-195, -20);
+    ctx.lineTo(-165, -20);
+    ctx.lineTo(-165, -45);
+    ctx.lineTo(-140, -45);
+    ctx.lineTo(-140, -25);
+    // Left flanking watchtower
+    ctx.lineTo(-115, -25);
+    ctx.lineTo(-110, -115);
+    ctx.lineTo(-96, -135);
+    ctx.lineTo(-82, -115);
+    ctx.lineTo(-76, -40);
+    // Inner battlements & buttress bridge
+    ctx.lineTo(-50, -40);
+    ctx.lineTo(-46, -165);
+    // Central towering Keep / Crowned Spire
+    ctx.lineTo(-28, -165);
+    ctx.lineTo(-28, -195);
+    ctx.lineTo(-14, -195);
+    ctx.lineTo(-14, -178);
+    ctx.lineTo(0, -235);
+    ctx.lineTo(14, -178);
+    ctx.lineTo(14, -195);
+    ctx.lineTo(28, -195);
+    ctx.lineTo(28, -165);
+    ctx.lineTo(46, -165);
+    ctx.lineTo(50, -40);
+    // Right flanking watchtower
+    ctx.lineTo(76, -40);
+    ctx.lineTo(82, -125);
+    ctx.lineTo(98, -148);
+    ctx.lineTo(114, -125);
+    ctx.lineTo(120, -25);
+    // Right stepped bastion
+    ctx.lineTo(145, -25);
+    ctx.lineTo(145, -48);
+    ctx.lineTo(170, -48);
+    ctx.lineTo(170, -20);
+    ctx.lineTo(200, -20);
+    ctx.lineTo(220, 120);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle dim slit windows (barely glowing through mist)
+    ctx.fillStyle = "rgba(130, 185, 225, 0.24)";
+    const slits = [
+      [-98, -98, 3, 12],
+      [-2, -145, 4, 18],
+      [-2, -108, 4, 14],
+      [96, -106, 3, 12],
+      [-58, -15, 3, 9],
+      [56, -15, 3, 9]
+    ];
+    slits.forEach(([sx, sy, sw, sh]) => {
+      ctx.fillRect(sx, sy, sw, sh);
+    });
+
+    ctx.restore();
+
+    // 2) Jagged Foreground Cliff & Promontory Crag grounding the Fortress
+    const cragGrad = ctx.createLinearGradient(0, h * 0.56, 0, h);
+    cragGrad.addColorStop(0, "#0b1119");
+    cragGrad.addColorStop(0.5, "#05080d");
+    cragGrad.addColorStop(1, "#020305");
+
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 4) {
+      const nx = x / w;
+      const centerLift = Math.exp(-Math.pow((nx - 0.5) / 0.16, 2)) * 0.16;
+      const sideCliff = (nx < 0.2 || nx > 0.8) ? 0.08 : 0;
+      const n = fractalHeight(nx, 6, 83);
+      const y = h * (0.83 - n * 0.12 - centerLift - sideCliff);
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fillStyle = cragGrad;
+    ctx.fill();
+  };
+
+  const renderAll = () => {
+    drawFarRidge();
+    drawFortressAndCrag();
+  };
+
+  renderAll();
+  window.addEventListener("resize", renderAll);
 }
 
 /* ==========================================================================
@@ -379,8 +585,8 @@ function initParallaxCamera() {
 
   const controllers = Array.from(layers).map((el) => ({
     depth: parseFloat(el.getAttribute("data-depth")) || 0.1,
-    xTo: gsap.quickTo(el, "x", { duration: 1.15, ease: "power3.out" }),
-    yTo: gsap.quickTo(el, "y", { duration: 1.15, ease: "power3.out" })
+    xTo: gsap.quickTo(el, "x", { duration: 1.2, ease: "power3.out" }),
+    yTo: gsap.quickTo(el, "y", { duration: 1.2, ease: "power3.out" })
   }));
 
   let mouseX = 0;
@@ -394,21 +600,21 @@ function initParallaxCamera() {
   }
 
   gsap.ticker.add((time) => {
-    const driftX = Math.sin(time * 0.45) * 0.32;
-    const driftY = Math.cos(time * 0.32) * 0.22;
+    const driftX = Math.sin(time * 0.4) * 0.28;
+    const driftY = Math.cos(time * 0.28) * 0.18;
 
     const combinedX = mouseX + driftX;
     const combinedY = mouseY + driftY;
 
     controllers.forEach(({ depth, xTo, yTo }) => {
-      xTo(-combinedX * depth * 125);
-      yTo(-combinedY * depth * 72);
+      xTo(-combinedX * depth * 115);
+      yTo(-combinedY * depth * 65);
     });
   });
 }
 
 /* ==========================================================================
-   CANVAS ATMOSPHERIC DUST & EMBERS
+   CANVAS ATMOSPHERIC DUST & ASH MOTES
    ========================================================================== */
 function initDustParticles() {
   const canvas = document.getElementById("dust-canvas");
@@ -418,7 +624,7 @@ function initDustParticles() {
   let width = 0;
   let height = 0;
   let particles = [];
-  const particleCount = window.innerWidth < 768 ? 60 : 125;
+  const particleCount = window.innerWidth < 768 ? 55 : 110;
 
   const resize = () => {
     width = canvas.width = canvas.offsetWidth;
@@ -432,11 +638,11 @@ function initDustParticles() {
         x: Math.random() * width,
         y: Math.random() * height,
         z,
-        radius: z * 2.1 + 0.45,
-        vx: (Math.random() - 0.3) * 0.48 * z,
-        vy: -(Math.random() * 0.52 + 0.12) * z,
-        alpha: z * 0.55 + 0.18,
-        isCyan: Math.random() > 0.55
+        radius: z * 1.9 + 0.4,
+        vx: (Math.random() - 0.3) * 0.42 * z,
+        vy: -(Math.random() * 0.45 + 0.1) * z,
+        alpha: z * 0.42 + 0.12,
+        isCyan: Math.random() > 0.72
       };
     });
   };
@@ -459,8 +665,8 @@ function initDustParticles() {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
       ctx.fillStyle = p.isCyan
-        ? `rgba(56, 189, 248, ${p.alpha})`
-        : `rgba(238, 242, 246, ${p.alpha * 0.85})`;
+        ? `rgba(110, 195, 240, ${p.alpha})`
+        : `rgba(215, 224, 234, ${p.alpha * 0.8})`;
       ctx.fill();
     }
 
@@ -613,6 +819,7 @@ function openCinemaModal(item) {
   const titleEl = document.getElementById("modal-title");
   const objEl = document.getElementById("modal-objective");
   const craftEl = document.getElementById("modal-craft-tags");
+  const specsEl = document.getElementById("modal-side-specs");
 
   if (!modal || !frameWrap) return;
 
@@ -620,6 +827,7 @@ function openCinemaModal(item) {
   genreEl.textContent = item.genre;
   titleEl.textContent = item.title;
   objEl.textContent = item.objective;
+  if (specsEl) specsEl.textContent = `FORMAT // ${item.aspect} · RUNTIME ${item.duration}`;
 
   craftEl.innerHTML = item.craft
     .map((tag) => `<span class="craft-tag">${tag}</span>`)
@@ -758,7 +966,7 @@ function initScrollAnimations() {
 }
 
 /* ==========================================================================
-   CUSTOM PRECISION TRIANGLE CURSOR (ZERO-LAG)
+   CUSTOM PRECISION TRIANGLE CURSOR
    ========================================================================== */
 function initCustomCursor() {
   const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
