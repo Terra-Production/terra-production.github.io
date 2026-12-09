@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V6)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V7 FINAL)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -12,68 +12,98 @@ const SITE_CONFIG = {
   discordTag: "terra_production", // <- Вставь сюда свой точный Discord тег
   youtubeUrl: "https://www.youtube.com/@Terra_Production",
   assets: {
-    sky: "bg-sky.png",          // Автоматически попробует .jpg, если .png не найден
+    sky: "bg-sky.png",
     citadel: "bg-citadel.png",
     foreground: "bg-foreground.png"
   }
 };
 
+/**
+ * 1 Featured Large Card + 4 Smaller Grid Cards (2x2)
+ * categories: массив тегов ('smp', 'game', 'production')
+ * customThumb: имя файла обложки (например "forge-preview.jpg") — для IN PRODUCTION
+ * clickable: false для карточек IN PRODUCTION (не открывается по клику)
+ */
 const PORTFOLIO_REELS = [
   {
     id: "end-vs-nether",
     featured: true,
-    category: "cinematic",
+    categories: ["smp"],
     title: "If End VS Nether Was a Movie | Unstable SMP",
-    genre: "DARK ACTION THRILLER",
+    genre: "ACTION / FACTION WAR",
     duration: "01:35",
     aspect: "2.39:1",
     status: "RELEASED",
     youtubeId: "A9oA2TuVNFM",
+    customThumb: "",
+    clickable: true,
     objective:
-      "Transform a multi-faction Minecraft SMP clash into a theatrical dark action trailer. Built around escalating dread, stark lighting contrast, and percussive pacing designed to hook viewers from frame one.",
-    craft: ["3-Act Structure", "Pacing & Rhythm", "Sound Design & SFX", "Color Grading"]
+      "Condensed multiple Unstable SMP arc videos into a single high-stakes trailer—moving from world-building across three dimensions into a sudden ambush, blackout pause, and full-scale war.",
+    craft: ["Multi-Video Cutdown", "Music & Pacing", "Dialogue Selection", "Dramatic Timing"]
+  },
+  {
+    id: "stellaris",
+    featured: false,
+    categories: ["game"],
+    title: "Stellaris // Rise & Fall (Concept Trailer)",
+    genre: "SCI-FI / GRAND STRATEGY",
+    duration: "01:56",
+    aspect: "2.39:1",
+    status: "RELEASED",
+    youtubeId: "dz25MnTa6zg",
+    customThumb: "",
+    clickable: true,
+    objective:
+      "Re-edited footage from multiple Stellaris expansion trailers into one unified sci-fi narrative—weaving voiceovers and sweeping orchestral momentum from utopia and hubris into galactic collapse.",
+    craft: ["Trailer Mashup", "Score-Driven Pacing", "VO Weaving", "Sci-Fi Concept Cut"]
   },
   {
     id: "rise-of-null",
     featured: false,
-    category: "teaser",
-    title: "The RISE OF NULL | Unstable SMP",
-    genre: "CINEMATIC TEASER",
+    categories: ["smp"],
+    title: "Unstable SMP: The RISE OF NULL (Spoke POV)",
+    genre: "CINEMATIC TEASER / LORE",
     duration: "01:22",
     aspect: "16:9",
     status: "RELEASED",
-    youtubeId: "", // <- ВСТАВЬ ID РОЛИКА ПРО NULL
+    youtubeId: "DUpmCjnaeJo",
+    customThumb: "",
+    clickable: true,
     objective:
-      "Establish an ominous antagonist reveal without giving away the full plot. Uses eerie ambient silence, layered vocal/riser tension, and rapid micro-cuts leading into the final title reveal.",
-    craft: ["Antagonist Reveal", "Cold Open Hook", "Riser Audio Mix", "Visual Storytelling"]
+      "Built around escalating confrontation and mystery across the Purgatory and End Civilization arcs—pairing sharp character lines with heavy music hits and impactful title breaks.",
+    craft: ["Arc Condensation", "Tension Pacing", "Beat-Hit Timing", "Narrative Teaser"]
+  },
+  {
+    id: "leviathan",
+    featured: false,
+    categories: ["game"],
+    title: "The Hunt for the Leviathan",
+    genre: "MYSTERY / INVESTIGATION",
+    duration: "01:07",
+    aspect: "16:9",
+    status: "RELEASED",
+    youtubeId: "dGcCPAS2ehc",
+    customThumb: "",
+    clickable: true,
+    objective:
+      "Cut from a single long-form video into a tense mystery investigation trailer—combining a Reddit lore hook, skeptical dialogue, submarine sabotage, and deep-ocean suspense.",
+    craft: ["Single-Video Cut", "Mystery Pacing", "Suspense Timing", "Audio Atmosphere"]
   },
   {
     id: "the-forge",
     featured: false,
-    category: "production",
+    categories: ["smp", "production"],
     title: "If The Forge Was a Movie | Wemmbu",
-    genre: "MYSTIC DARK FANTASY",
+    genre: "MYSTIC / STORY ARC",
     duration: "TBA",
     aspect: "2.39:1",
     status: "IN PRODUCTION",
     youtubeId: "",
+    customThumb: "", // <- Сюда можно вписать картинку превью, например "forge-preview.jpg"
+    clickable: false,
     objective:
-      "Currently in post-production. Designing a heavy orchestral and industrial foley soundscape paired with slow-burn architectural framing to build mythic scale.",
-    craft: ["In Production", "Story Structure", "Orchestral Pacing", "Atmospheric Grade"]
-  },
-  {
-    id: "gameplay-sound-showcase",
-    featured: false,
-    category: "teaser",
-    title: "Gameplay Trailer // No-Dialogue Showcase",
-    genre: "INDIE GAME / AUDIO DESIGN",
-    duration: "01:00",
-    aspect: "16:9",
-    status: "COMING SOON",
-    youtubeId: "",
-    objective:
-      "A pure gameplay and sound-design cut crafted for Steam store pages—proving that crisp foley, combat rhythm, and visual clarity sell a game better than heavy exposition.",
-    craft: ["Coming Soon", "Steam Conversion Cut", "Pure Foley SFX", "High Retention"]
+      "Currently in editing—curating key story moments and building momentum around an atmospheric soundtrack.",
+    craft: ["In Production", "Footage Mining", "Music Curation"]
   }
 ];
 
@@ -110,7 +140,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initDustParticles();
   initScrollAnimations();
 
-  // Disable intro completely on mobile phones & coarse-pointer touchscreens
   const isMobileDevice =
     window.matchMedia("(max-width: 768px)").matches ||
     window.matchMedia("(hover: none) and (pointer: coarse)").matches;
@@ -646,31 +675,47 @@ function renderPortfolio(filter = "all") {
   const filtered =
     filter === "all"
       ? PORTFOLIO_REELS
-      : PORTFOLIO_REELS.filter((item) => item.category === filter);
+      : PORTFOLIO_REELS.filter((item) => item.categories.includes(filter));
 
   grid.innerHTML = "";
 
   filtered.forEach((item, index) => {
-    const isFeatured = filter === "all" && item.featured;
-    const card = document.createElement("article");
-    card.className = `reel-card ${isFeatured ? "is-featured" : ""}`;
-    card.setAttribute("data-id", item.id);
-    card.tabIndex = 0;
-
+    const isFeatured = (filter === "all" || filter === "smp") && item.featured;
     const hasVideo = Boolean(item.youtubeId && item.youtubeId.trim() !== "");
-    const mediaHtml = hasVideo
-      ? `<img
+    const hasCustomThumb = Boolean(item.customThumb && item.customThumb.trim() !== "");
+    const isClickable = item.clickable !== false;
+
+    const card = document.createElement("article");
+    card.className = `reel-card ${isFeatured ? "is-featured" : ""} ${isClickable ? "is-clickable" : "is-locked-card"}`;
+    card.setAttribute("data-id", item.id);
+    if (isClickable) card.tabIndex = 0;
+
+    let mediaHtml = "";
+    if (hasCustomThumb) {
+      mediaHtml = `<img class="reel-thumb" src="${item.customThumb}" alt="${item.title}" loading="lazy" />`;
+    } else if (hasVideo) {
+      mediaHtml = `<img
            class="reel-thumb"
            src="https://img.youtube.com/vi/${item.youtubeId}/maxresdefault.jpg"
            onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg';"
            alt="${item.title}"
            loading="lazy"
-         />`
-      : `<div class="reel-poster-fallback">
+         />`;
+    } else {
+      mediaHtml = `<div class="reel-poster-fallback">
            <div class="poster-grid-lines"></div>
            <span class="poster-status-badge mono-meta">${item.status}</span>
            <div class="poster-title-ghost">${item.title.split("|")[0].trim()}</div>
          </div>`;
+    }
+
+    const playPillHtml = isClickable
+      ? `<div class="reel-play-pill"><span>${hasVideo ? "WATCH REEL" : "LINK PENDING"}</span></div>`
+      : `<div></div>`;
+
+    const rightCtaHtml = isClickable
+      ? `<span class="reel-cta-text mono-meta">${hasVideo ? "OPEN PLAYER ↗" : "DETAILS ↗"}</span>`
+      : `<span class="reel-cta-locked mono-meta">${item.status}</span>`;
 
     card.innerHTML = `
       <div class="reel-media">
@@ -686,9 +731,7 @@ function renderPortfolio(filter = "all") {
             <span class="reel-badge mono-meta">${item.duration} · ${item.aspect}</span>
           </div>
 
-          <div class="reel-play-pill">
-            <span>${hasVideo ? "WATCH REEL" : "VIEW PRODUCTION BRIEF"}</span>
-          </div>
+          ${playPillHtml}
 
           <div></div>
         </div>
@@ -700,17 +743,19 @@ function renderPortfolio(filter = "all") {
           <h3 class="reel-title">${item.title}</h3>
           <p class="reel-craft-line">${item.craft.join(" · ")}</p>
         </div>
-        <span class="reel-cta-text mono-meta">${hasVideo ? "OPEN PLAYER ↗" : "INSPECT ↗"}</span>
+        ${rightCtaHtml}
       </div>
     `;
 
-    card.addEventListener("click", () => openCinemaModal(item));
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openCinemaModal(item);
-      }
-    });
+    if (isClickable) {
+      card.addEventListener("click", () => openCinemaModal(item));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCinemaModal(item);
+        }
+      });
+    }
 
     grid.appendChild(card);
   });
@@ -801,7 +846,7 @@ function openCinemaModal(item) {
       <div class="modal-dossier-placeholder">
         <span class="mono-meta" style="color: var(--accent-ice);">STATUS // ${item.status}</span>
         <h4>${item.title}</h4>
-        <span class="modal-dossier-sub">PRE-RELEASE PRODUCTION BRIEF · MASTERING IN PROGRESS</span>
+        <span class="modal-dossier-sub">YOUTUBE LINK PENDING IN SCRIPT.JS</span>
       </div>
     `;
   }
@@ -946,7 +991,7 @@ function bindCursorHoverTargets() {
   const cursor = document.getElementById("cinema-cursor");
   if (!isFinePointer || !cursor) return;
 
-  const targets = document.querySelectorAll("a, button, .reel-card");
+  const targets = document.querySelectorAll("a, button, .reel-card.is-clickable");
 
   targets.forEach((el) => {
     if (el.dataset.cursorBound) return;
