@@ -2,20 +2,12 @@
    TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE
    ========================================================================== */
 
-/**
- * 1) EASY CONFIG — Редактируй контакты и проекты здесь
- */
 const SITE_CONFIG = {
   email: "mrtir.media@gmail.com",
   discordTag: "terra_production", // <- Вставь сюда свой точный Discord тег
   youtubeUrl: "https://www.youtube.com/@Terra_Production"
 };
 
-/**
- * Избранные работы для шоукейса.
- * categories: 'cinematic', 'teaser', 'production'
- * youtubeId: ID ролика после v= или youtu.be/ (оставь пустым "", если видео в производстве)
- */
 const PORTFOLIO_REELS = [
   {
     id: "end-vs-nether",
@@ -40,7 +32,7 @@ const PORTFOLIO_REELS = [
     duration: "01:22",
     aspect: "16:9",
     status: "RELEASED",
-    youtubeId: "", // <- ВСТАВЬ ID РОЛИКА ПРО NULL (например: "dQw4w9WgXcQ")
+    youtubeId: "", // <- ВСТАВЬ ID РОЛИКА ПРО NULL
     objective:
       "Establish an ominous antagonist reveal without giving away the full plot. Uses eerie ambient silence, layered vocal/riser tension, and rapid micro-cuts leading into the final title reveal.",
     craft: ["Antagonist Reveal", "Cold Open Hook", "Riser Audio Mix", "Visual Storytelling"]
@@ -76,15 +68,13 @@ const PORTFOLIO_REELS = [
 ];
 
 /* ==========================================================================
-   2) INITIALIZATION & CORE SYSTEMS
+   INITIALIZATION
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
   gsap.registerPlugin(ScrollTrigger);
 
-  // Sync contact config to DOM
   applySiteConfig();
 
-  // Initialize Lenis Smooth Scroll (paused until intro finishes)
   const lenis = new Lenis({
     duration: 1.15,
     smoothWheel: true,
@@ -98,7 +88,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   gsap.ticker.lagSmoothing(0);
 
-  // Build dynamic elements
   buildIntroWaveforms();
   renderPortfolio("all");
   initFilters();
@@ -109,11 +98,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initDustParticles();
   initScrollAnimations();
 
-  // Launch Intro Sequence ("The Timeline Scrub")
   const introController = createIntroTimeline(lenis);
   introController.play();
 
-  // Replay Intro Triggers
   const replayBtn = document.getElementById("replay-intro-btn");
   const mobileReplayBtn = document.getElementById("mobile-replay-btn");
   const replayHandler = () => {
@@ -126,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ==========================================================================
-   3) APPLY CONFIG & UTILITIES
+   CONFIG & UTILS
    ========================================================================== */
 function applySiteConfig() {
   const emailLink = document.getElementById("contact-email-link");
@@ -148,7 +135,6 @@ function applySiteConfig() {
     yearEl.textContent = new Date().getFullYear();
   }
 
-  // Discord 1-click copy
   const copyBtn = document.getElementById("copy-discord-btn");
   const copyBadge = document.getElementById("discord-copy-badge");
   if (copyBtn && copyBadge) {
@@ -177,7 +163,7 @@ function formatTimecode(progressNormalized, maxSeconds = 95) {
 }
 
 /* ==========================================================================
-   4) INTRO SEQUENCE: "THE TIMELINE SCRUB"
+   INTRO SEQUENCE: "THE TIMELINE SCRUB" (~4.9s DELIBERATE PACING)
    ========================================================================== */
 function buildIntroWaveforms() {
   const a1 = document.getElementById("waveform-a1");
@@ -190,7 +176,6 @@ function buildIntroWaveforms() {
     for (let i = 0; i < barCount; i++) {
       const bar = document.createElement("span");
       bar.className = "wave-bar";
-      // Create rhythmic climax near 58% - 85%
       const climaxBoost = i > 40 && i < 64 ? 1.55 : 0.75;
       const base = isSub ? 25 + Math.sin(i * 0.4) * 20 : 18 + Math.abs(Math.sin(i * 0.65) * 65);
       const heightPct = Math.min(100, Math.max(12, base * climaxBoost));
@@ -209,10 +194,13 @@ function createIntroTimeline(lenis) {
   const timelineWrap = document.getElementById("intro-timeline");
   const ruler = document.getElementById("timeline-ruler");
   const playhead = document.getElementById("intro-playhead");
+  const clip1 = document.getElementById("clip-1");
+  const clip2 = document.getElementById("clip-2");
   const targetClip = document.getElementById("target-clip");
   const tcDisplay = document.getElementById("intro-tc");
   const statusEl = document.getElementById("intro-status");
   const scrubFlash = document.getElementById("intro-scrub-flash");
+  const scrubLabel = document.getElementById("intro-scrub-label");
   const lockedPreview = document.getElementById("intro-locked-preview");
   const skipBtn = document.getElementById("skip-intro");
   const waveBars = Array.from(document.querySelectorAll("#waveform-a1 .wave-bar, #waveform-a2 .wave-bar"));
@@ -229,7 +217,10 @@ function createIntroTimeline(lenis) {
     const clamped = Math.max(0, Math.min(1, normProgress));
     if (tcDisplay) tcDisplay.textContent = formatTimecode(clamped);
 
-    // Light up waveform bars near playhead
+    // Highlight active clip under playhead
+    clip1.classList.toggle("is-scanning", clamped >= 0.02 && clamped < 0.24);
+    clip2.classList.toggle("is-scanning", clamped >= 0.25 && clamped < 0.57);
+
     const barPerTrack = 72;
     const activeIndex = Math.floor(clamped * barPerTrack);
     waveBars.forEach((bar, idx) => {
@@ -256,19 +247,15 @@ function createIntroTimeline(lenis) {
     if (masterTl) masterTl.kill();
     gsap.to(overlay, {
       opacity: 0,
-      duration: 0.35,
+      duration: 0.4,
       ease: "power2.out",
       onComplete: finishIntro
     });
   };
 
-  if (skipBtn) {
-    skipBtn.addEventListener("click", skipIntro);
-  }
+  if (skipBtn) skipBtn.addEventListener("click", skipIntro);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !isFinished) {
-      skipIntro();
-    }
+    if (e.key === "Escape" && !isFinished) skipIntro();
   });
 
   const buildAndRun = () => {
@@ -276,93 +263,115 @@ function createIntroTimeline(lenis) {
     document.body.classList.add("is-intro-active");
     lenis.stop();
 
-    // Reset all intro states cleanly
     overlay.style.display = "flex";
     gsap.set(overlay, { opacity: 1 });
-    gsap.set(monitor, { scale: 1, opacity: 1, borderColor: "rgba(238,242,246,0.11)" });
+    gsap.set(monitor, { scale: 1, opacity: 1, borderColor: "rgba(238,242,246,0.12)" });
     gsap.set(timelineWrap, { y: 0, opacity: 1 });
     gsap.set(ruler, { scaleX: 0, opacity: 0 });
     gsap.set(playhead, { x: 0, opacity: 0 });
     gsap.set(lockedPreview, { opacity: 0, scale: 0.96 });
     gsap.set(scrubFlash, { opacity: 0, xPercent: -30 });
+    gsap.set(scrubLabel, { opacity: 0 });
+    clip1.classList.remove("is-scanning");
+    clip2.classList.remove("is-scanning");
     targetClip.classList.remove("is-locked");
-    statusEl.textContent = "SCRUBBING TIMELINE...";
+    statusEl.textContent = "INITIALIZING TIMELINE...";
     updatePlayheadVisuals(0);
 
     const laneW = getTrackWidth();
     const scrubState = { p: 0 };
 
-    // Calculate scale needed for monitor to fill viewport seamlessly
     const rect = monitor.getBoundingClientRect();
-    const expandScale = Math.max(window.innerWidth / Math.max(rect.width, 1), window.innerHeight / Math.max(rect.height, 1)) * 1.12;
+    const expandScale =
+      Math.max(window.innerWidth / Math.max(rect.width, 1), window.innerHeight / Math.max(rect.height, 1)) * 1.15;
 
-    masterTl = gsap.timeline({
-      onComplete: finishIntro
-    });
+    masterTl = gsap.timeline({ onComplete: finishIntro });
 
-    // Phase 1: Initialize Timeline & Monitor
+    // Beat 1 (0.0s - 0.8s): Clean Timeline Draw
     masterTl
-      .to(ruler, { scaleX: 1, opacity: 1, duration: 0.38, ease: "power3.out" })
-      .to(playhead, { opacity: 1, duration: 0.2 }, "<0.1")
+      .to(ruler, { scaleX: 1, opacity: 1, duration: 0.65, ease: "power3.out" })
+      .to(playhead, { opacity: 1, duration: 0.35 }, "<0.25")
+      .add(() => {
+        statusEl.textContent = "SCRUBBING SEQUENCE...";
+      })
 
-      // Phase 2: Human Scrubbing Simulation (Rapid scrub -> micro pause -> overshoot -> snap back)
+      // Beat 2A: Scrub into 01_COLD_OPEN & 02_ESCALATION (0.8s - 1.75s)
       .to(scrubState, {
-        p: 0.38,
-        duration: 0.42,
-        ease: "power2.out",
+        p: 0.36,
+        duration: 0.85,
+        ease: "power2.inOut",
         onUpdate: () => {
           gsap.set(playhead, { x: scrubState.p * laneW });
           updatePlayheadVisuals(scrubState.p);
         }
       })
-      .to(scrubFlash, { opacity: 0.5, xPercent: 25, duration: 0.16, ease: "power1.out" }, "<0.12")
-      .to(scrubFlash, { opacity: 0, duration: 0.18 })
+      .add(() => {
+        scrubLabel.textContent = "PREVIEW // 02_ESCALATION_CUT";
+      }, "<0.35")
+      .to(scrubLabel, { opacity: 0.75, duration: 0.25 }, "<")
+      .to(scrubFlash, { opacity: 0.45, xPercent: 25, duration: 0.35, ease: "power1.out" }, "<")
+      .to([scrubFlash, scrubLabel], { opacity: 0, duration: 0.25 })
 
-      // Overshoot past the hero marker (up to 82%)
+      // Beat 2B: Fast Scrub Overshoot past target marker (to 84%)
       .to(scrubState, {
-        p: 0.82,
-        duration: 0.48,
+        p: 0.84,
+        duration: 0.72,
+        delay: 0.15,
         ease: "power3.inOut",
         onUpdate: () => {
           gsap.set(playhead, { x: scrubState.p * laneW });
           updatePlayheadVisuals(scrubState.p);
         }
-      }, "-=0.12")
-      .to(scrubFlash, { opacity: 0.65, xPercent: 60, duration: 0.14 }, "<0.15")
-      .to(scrubFlash, { opacity: 0, duration: 0.15 })
+      })
+      .add(() => {
+        scrubLabel.textContent = "SEEKING MASTER CUE...";
+      }, "<0.15")
+      .to(scrubLabel, { opacity: 0.75, duration: 0.2 }, "<")
+      .to(scrubFlash, { opacity: 0.55, xPercent: 60, duration: 0.28 }, "<")
+      .to([scrubFlash, scrubLabel], { opacity: 0, duration: 0.2 })
 
-      // Micro-hesitation, then pull back smoothly to exact hero marker (68.5%)
+      // Beat 2C: Human hesitation, then smooth pullback to 68.5%
       .to(scrubState, {
         p: 0.685,
-        duration: 0.36,
-        delay: 0.11,
-        ease: "back.out(1.4)",
+        duration: 0.58,
+        delay: 0.24,
+        ease: "power3.out",
         onUpdate: () => {
           gsap.set(playhead, { x: scrubState.p * laneW });
           updatePlayheadVisuals(scrubState.p);
         }
       })
 
-      // Phase 3: Frame Lock
+      // Beat 3: Frame Lock (0.85s hold)
       .add(() => {
+        clip1.classList.remove("is-scanning");
+        clip2.classList.remove("is-scanning");
         targetClip.classList.add("is-locked");
-        statusEl.textContent = "FRAME LOCKED // READY";
+        statusEl.textContent = "FRAME LOCKED // MASTER READY";
       })
-      .to(monitor, { borderColor: "rgba(56, 189, 248, 0.55)", duration: 0.25 })
-      .to(lockedPreview, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, "<")
+      .to(monitor, { borderColor: "rgba(56, 189, 248, 0.65)", duration: 0.35 })
+      .to(lockedPreview, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, "<")
 
-      // Phase 4: Seamless Zoom Expansion into Hero
-      .to(timelineWrap, { y: 45, opacity: 0, duration: 0.45, ease: "power2.in" }, "+=0.28")
-      .to(monitor, {
-        scale: expandScale,
-        duration: 0.82,
-        ease: "power3.inOut"
-      }, "<")
-      .to(overlay, {
-        opacity: 0,
-        duration: 0.48,
-        ease: "power2.out"
-      }, "-=0.35");
+      // Beat 4: Silky Expansion into Hero (1.2s)
+      .to(timelineWrap, { y: 55, opacity: 0, duration: 0.65, ease: "power2.in" }, "+=0.55")
+      .to(
+        monitor,
+        {
+          scale: expandScale,
+          duration: 1.1,
+          ease: "power3.inOut"
+        },
+        "<0.05"
+      )
+      .to(
+        overlay,
+        {
+          opacity: 0,
+          duration: 0.6,
+          ease: "power2.out"
+        },
+        "-=0.5"
+      );
   };
 
   return {
@@ -372,50 +381,47 @@ function createIntroTimeline(lenis) {
 }
 
 /* ==========================================================================
-   5) MULTI-LAYERED 2.5D PARALLAX CAMERA RIG
+   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG (CURSOR + CONTINUOUS DRIFT)
    ========================================================================== */
 function initParallaxCamera() {
   const layers = document.querySelectorAll("[data-depth]");
   if (!layers.length) return;
 
   const isTouch = window.matchMedia("(hover: none)").matches;
+
   const controllers = Array.from(layers).map((el) => ({
-    el,
     depth: parseFloat(el.getAttribute("data-depth")) || 0.1,
-    xTo: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }),
-    yTo: gsap.quickTo(el, "y", { duration: 1.4, ease: "power3.out" })
+    xTo: gsap.quickTo(el, "x", { duration: 1.15, ease: "power3.out" }),
+    yTo: gsap.quickTo(el, "y", { duration: 1.15, ease: "power3.out" })
   }));
 
-  let targetX = 0;
-  let targetY = 0;
+  let mouseX = 0;
+  let mouseY = 0;
 
   if (!isTouch) {
     window.addEventListener("mousemove", (e) => {
-      // Normalized -1 to 1 from viewport center
-      targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetY = (e.clientY / window.innerHeight - 0.5) * 2;
-
-      controllers.forEach(({ depth, xTo, yTo }) => {
-        // Move opposite to cursor for genuine optical camera pan
-        xTo(-targetX * depth * 75);
-        yTo(-targetY * depth * 48);
-      });
-    });
-  } else {
-    // Gentle autonomous crane drift on mobile/touch
-    gsap.ticker.add((time) => {
-      const driftX = Math.sin(time * 0.35) * 0.45;
-      const driftY = Math.cos(time * 0.25) * 0.3;
-      controllers.forEach(({ depth, xTo, yTo }) => {
-        xTo(driftX * depth * 45);
-        yTo(driftY * depth * 30);
-      });
+      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
     });
   }
+
+  // Combine cursor pan + constant subtle floating crane drift every frame
+  gsap.ticker.add((time) => {
+    const driftX = Math.sin(time * 0.45) * 0.32;
+    const driftY = Math.cos(time * 0.32) * 0.22;
+
+    const combinedX = mouseX + driftX;
+    const combinedY = mouseY + driftY;
+
+    controllers.forEach(({ depth, xTo, yTo }) => {
+      xTo(-combinedX * depth * 125);
+      yTo(-combinedY * depth * 72);
+    });
+  });
 }
 
 /* ==========================================================================
-   6) CANVAS ATMOSPHERIC DUST & ASH MOTES (3 DEPTH PLANES)
+   CANVAS ATMOSPHERIC DUST & EMBERS (VISIBLE 3-DEPTH PARTICLES)
    ========================================================================== */
 function initDustParticles() {
   const canvas = document.getElementById("dust-canvas");
@@ -425,7 +431,7 @@ function initDustParticles() {
   let width = 0;
   let height = 0;
   let particles = [];
-  const particleCount = window.innerWidth < 768 ? 48 : 95;
+  const particleCount = window.innerWidth < 768 ? 60 : 125;
 
   const resize = () => {
     width = canvas.width = canvas.offsetWidth;
@@ -434,16 +440,16 @@ function initDustParticles() {
 
   const createParticles = () => {
     particles = Array.from({ length: particleCount }, () => {
-      const z = Math.random() * 0.85 + 0.15; // 0.15 far -> 1.0 close
+      const z = Math.random() * 0.85 + 0.15;
       return {
         x: Math.random() * width,
         y: Math.random() * height,
         z,
-        radius: z * 1.75 + 0.35,
-        vx: (Math.random() - 0.35) * 0.24 * z,
-        vy: -(Math.random() * 0.28 + 0.06) * z,
-        alpha: z * 0.42 + 0.08,
-        isCyan: Math.random() > 0.72
+        radius: z * 2.1 + 0.45,
+        vx: (Math.random() - 0.3) * 0.48 * z,
+        vy: -(Math.random() * 0.52 + 0.12) * z,
+        alpha: z * 0.55 + 0.18,
+        isCyan: Math.random() > 0.55
       };
     });
   };
@@ -456,18 +462,18 @@ function initDustParticles() {
       p.x += p.vx;
       p.y += p.vy;
 
-      if (p.y < -10) {
-        p.y = height + 10;
+      if (p.y < -12) {
+        p.y = height + 12;
         p.x = Math.random() * width;
       }
-      if (p.x < -10) p.x = width + 10;
-      if (p.x > width + 10) p.x = -10;
+      if (p.x < -12) p.x = width + 12;
+      if (p.x > width + 12) p.x = -12;
 
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
       ctx.fillStyle = p.isCyan
         ? `rgba(56, 189, 248, ${p.alpha})`
-        : `rgba(238, 242, 246, ${p.alpha * 0.8})`;
+        : `rgba(238, 242, 246, ${p.alpha * 0.85})`;
       ctx.fill();
     }
 
@@ -484,7 +490,7 @@ function initDustParticles() {
 }
 
 /* ==========================================================================
-   7) PORTFOLIO RENDERING & CATEGORY FILTERING
+   PORTFOLIO RENDERING & CATEGORY FILTERING
    ========================================================================== */
 function renderPortfolio(filter = "all") {
   const grid = document.getElementById("reels-grid");
@@ -502,7 +508,6 @@ function renderPortfolio(filter = "all") {
     const card = document.createElement("article");
     card.className = `reel-card ${isFeatured ? "is-featured" : ""}`;
     card.setAttribute("data-id", item.id);
-    card.setAttribute("data-cursor", item.youtubeId ? "PLAY" : "BRIEF");
     card.tabIndex = 0;
 
     const hasVideo = Boolean(item.youtubeId && item.youtubeId.trim() !== "");
@@ -563,14 +568,12 @@ function renderPortfolio(filter = "all") {
     grid.appendChild(card);
   });
 
-  // Stagger cards in
   gsap.fromTo(
     grid.children,
     { opacity: 0, y: 24 },
     { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power3.out" }
   );
 
-  // Rebind cursor listeners for newly created cards
   bindCursorHoverTargets();
 }
 
@@ -587,7 +590,7 @@ function initFilters() {
 }
 
 /* ==========================================================================
-   8) CINEMA PLAYER MODAL
+   CINEMA PLAYER MODAL
    ========================================================================== */
 let modalLenisRef = null;
 
@@ -601,7 +604,6 @@ function initCinemaModal(lenis) {
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("is-modal-open");
-    // Destroy iframe cleanly to stop audio/playback immediately
     document.getElementById("modal-player-frame").innerHTML = "";
     if (modalLenisRef) modalLenisRef.start();
   };
@@ -617,6 +619,7 @@ function initCinemaModal(lenis) {
 
 function openCinemaModal(item) {
   const modal = document.getElementById("cinema-modal");
+  const shell = modal.querySelector(".cinema-modal-shell");
   const frameWrap = document.getElementById("modal-player-frame");
   const metaTop = document.getElementById("modal-meta-top");
   const genreEl = document.getElementById("modal-genre");
@@ -649,7 +652,7 @@ function openCinemaModal(item) {
       <div class="modal-dossier-placeholder">
         <span class="mono-meta" style="color: var(--accent-ice);">STATUS // ${item.status}</span>
         <h4>${item.title}</h4>
-        <p>${item.objective}</p>
+        <span class="modal-dossier-sub">PRE-RELEASE PRODUCTION BRIEF · MASTERING IN PROGRESS</span>
       </div>
     `;
   }
@@ -658,10 +661,11 @@ function openCinemaModal(item) {
   document.body.classList.add("is-modal-open");
   modal.classList.add("is-open");
   modal.setAttribute("aria-hidden", "false");
+  if (shell) shell.scrollTop = 0;
 }
 
 /* ==========================================================================
-   9) NAVIGATION, MOBILE DRAWER & SCROLL ANIMATIONS
+   NAVIGATION & SCROLL ANIMATIONS
    ========================================================================== */
 function closeMobileDrawer() {
   const drawer = document.getElementById("mobile-drawer");
@@ -694,7 +698,6 @@ function initNavigation(lenis) {
     });
   }
 
-  // Smooth anchor scrolling via Lenis
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", (e) => {
       const targetId = anchor.getAttribute("href");
@@ -710,7 +713,6 @@ function initNavigation(lenis) {
 }
 
 function initScrollAnimations() {
-  // Subtle Rack-Focus Reveal on Section Headings
   document.querySelectorAll(".reveal-text").forEach((heading) => {
     gsap.from(heading, {
       scrollTrigger: {
@@ -726,7 +728,6 @@ function initScrollAnimations() {
     });
   });
 
-  // Scroll-Driven Playhead across 3-Act Anatomy Section
   const anatomyWrap = document.querySelector(".anatomy-timeline-wrap");
   const fill = document.getElementById("anatomy-progress-fill");
   const head = document.getElementById("anatomy-playhead");
@@ -755,7 +756,6 @@ function initScrollAnimations() {
     });
   }
 
-  // Service rows staggered reveal
   gsap.from(".service-row", {
     scrollTrigger: {
       trigger: ".services-list",
@@ -771,10 +771,8 @@ function initScrollAnimations() {
 }
 
 /* ==========================================================================
-   10) CUSTOM MINIMALIST CINEMA CURSOR
+   CUSTOM PRECISION TRIANGLE CURSOR (ZERO-LAG)
    ========================================================================== */
-let cursorHoverBound = false;
-
 function initCustomCursor() {
   const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const cursor = document.getElementById("cinema-cursor");
@@ -782,19 +780,9 @@ function initCustomCursor() {
 
   document.body.classList.add("has-custom-cursor");
 
-  const dot = cursor.querySelector(".cursor-dot");
-  const ring = cursor.querySelector(".cursor-ring");
-
-  const dotX = gsap.quickTo(dot, "x", { duration: 0.1, ease: "power3.out" });
-  const dotY = gsap.quickTo(dot, "y", { duration: 0.1, ease: "power3.out" });
-  const ringX = gsap.quickTo(ring, "x", { duration: 0.32, ease: "power3.out" });
-  const ringY = gsap.quickTo(ring, "y", { duration: 0.32, ease: "power3.out" });
-
   window.addEventListener("mousemove", (e) => {
-    dotX(e.clientX);
-    dotY(e.clientY);
-    ringX(e.clientX);
-    ringY(e.clientY);
+    // Direct GPU transform: crisp, instant response without floaty lag
+    cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
   });
 
   bindCursorHoverTargets();
@@ -805,16 +793,13 @@ function bindCursorHoverTargets() {
   const cursor = document.getElementById("cinema-cursor");
   if (!isFinePointer || !cursor) return;
 
-  const labelEl = cursor.querySelector(".cursor-label");
-  const targets = document.querySelectorAll("a, button, [data-cursor]");
+  const targets = document.querySelectorAll("a, button, .reel-card");
 
   targets.forEach((el) => {
     if (el.dataset.cursorBound) return;
     el.dataset.cursorBound = "true";
 
     el.addEventListener("mouseenter", () => {
-      const label = el.getAttribute("data-cursor") || "VIEW";
-      if (labelEl) labelEl.textContent = label;
       cursor.classList.add("is-hovering");
     });
 
