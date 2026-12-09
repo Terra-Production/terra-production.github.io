@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TERRA PRODUCTION — Cinematic Game &amp; World Trailers</title>
-  <meta name="description" content="Every story deserves a blockbuster trailer. Cinematic trailers for Steam indie games, Minecraft SMPs, and narrative worlds by Terra Production." />
+  <meta name="description" content="Every story deserves a blockbuster trailer. Music-driven trailers for indie games, sci-fi worlds, and Minecraft SMP arcs by Terra Production." />
   <meta name="theme-color" content="#030508" />
 
-  <!-- Browser Tab Icon: clean white T in black square (no cyan dot). Replace href with "favicon.png" later if needed -->
+  <!-- Browser Tab Icon: clean white T in black square -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23030508'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23233142' stroke-width='2'/%3E%3Cpath d='M18 19H46V25H35.5V46H28.5V25H18V19Z' fill='%23EEF2F6'/%3E%3C/svg%3E" />
 
   <!-- Google Fonts -->
@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
 </head>
 <body class="is-intro-active">
 
@@ -35,7 +35,7 @@
        ========================================================= -->
   <div id="intro-overlay" class="intro-overlay" aria-label="Intro sequence">
     <div class="intro-topbar">
-      <span class="mono-meta">SEQ // TERRA_MASTER_CUT_V6</span>
+      <span class="mono-meta">SEQ // TERRA_MASTER_CUT_V7</span>
       <span class="mono-meta" id="intro-status">LOADING SEQUENCE...</span>
       <button id="skip-intro" class="skip-intro-btn" type="button">[ SKIP INTRO · ESC ]</button>
     </div>
@@ -47,7 +47,6 @@
         <span class="crop-mark bl"></span>
         <span class="crop-mark br"></span>
 
-        <!-- Real Scrubbing Footage Clips Inside Monitor -->
         <div class="intro-footage-stage">
           <div id="intro-frame-1" class="intro-footage-frame" data-sky-bg="true"></div>
           <div id="intro-frame-2" class="intro-footage-frame intro-footage-zoom" style="background-image: url('https://img.youtube.com/vi/A9oA2TuVNFM/maxresdefault.jpg');"></div>
@@ -55,7 +54,6 @@
           <div id="intro-scrub-label" class="intro-scrub-label mono-meta">CLIP 01 // ATMOSPHERE</div>
         </div>
 
-        <!-- 1:1 Pixel-Exact Hero Mirror -->
         <div id="intro-hero-mirror" class="intro-hero-mirror">
           <div class="parallax-stage-mirror">
             <img class="stage-img-sky" data-asset="sky" alt="" />
@@ -72,7 +70,7 @@
 
           <div class="hero-inner mirror-hero-inner">
             <div class="hero-kicker">
-              <span class="mono-meta">DIRECTING · TRAILER EDITING · SOUND DESIGN</span>
+              <span class="mono-meta">TRAILER EDITING · NARRATIVE PACING · SCORE SYNC</span>
             </div>
             <div class="hero-title">
               <span class="hero-title-line">TERRA</span>
@@ -80,7 +78,7 @@
             </div>
             <p class="hero-slogan">Every story deserves a blockbuster trailer.</p>
             <div class="hero-subcopy">
-              High-impact trailers, world prologues, and launch cinematics crafted for Steam indie developers and large-scale multiplayer servers.
+              High-retention trailers, story condensations, and concept cuts crafted for indie game developers, sci-fi worlds, and multiplayer events.
             </div>
             <div class="hero-actions">
               <span class="btn-primary">
@@ -103,7 +101,6 @@
       </div>
     </div>
 
-    <!-- NLE Architectural Timeline -->
     <div id="intro-timeline" class="intro-timeline">
       <div class="timeline-ruler" id="timeline-ruler">
         <span>00:00</span>
@@ -153,7 +150,7 @@
   </div>
 
   <!-- =========================================================
-       GLOBAL 2.5D DEPTH STAGE (3 ART LAYERS + FOG + ASH PARTICLES)
+       GLOBAL 2.5D DEPTH STAGE
        ========================================================= -->
   <div id="parallax-stage" class="parallax-stage" aria-hidden="true">
     <div class="depth-layer stage-layer" data-depth="0.12">
@@ -188,7 +185,7 @@
 
     <nav class="main-nav" aria-label="Primary navigation">
       <a href="#reels" class="nav-link"><span class="nav-idx">01</span>REELS</a>
-      <a href="#anatomy" class="nav-link"><span class="nav-idx">02</span>PROCESS</a>
+      <a href="#process" class="nav-link"><span class="nav-idx">02</span>PROCESS</a>
       <a href="#services" class="nav-link"><span class="nav-idx">03</span>SERVICES</a>
       <a href="#contact" class="nav-link"><span class="nav-idx">04</span>CONTACT</a>
     </nav>
@@ -211,7 +208,7 @@
   <div id="mobile-drawer" class="mobile-drawer" aria-hidden="true">
     <nav class="mobile-nav">
       <a href="#reels" class="mobile-nav-link">01 // SELECTED REELS</a>
-      <a href="#anatomy" class="mobile-nav-link">02 // ANATOMY OF A TRAILER</a>
+      <a href="#process" class="mobile-nav-link">02 // HOW A TRAILER IS CUT</a>
       <a href="#services" class="mobile-nav-link">03 // SERVICES</a>
       <a href="#contact" class="mobile-nav-link">04 // CONTACT</a>
     </nav>
@@ -228,7 +225,7 @@
     <section id="hero" class="hero-section">
       <div class="hero-inner depth-layer" data-depth="0.18">
         <div class="hero-kicker">
-          <span class="mono-meta">DIRECTING · TRAILER EDITING · SOUND DESIGN</span>
+          <span class="mono-meta">TRAILER EDITING · NARRATIVE PACING · SCORE SYNC</span>
         </div>
 
         <h1 class="hero-title" aria-label="Terra Production">
@@ -239,7 +236,7 @@
         <p class="hero-slogan">Every story deserves a blockbuster trailer.</p>
 
         <div class="hero-subcopy">
-          High-impact trailers, world prologues, and launch cinematics crafted for Steam indie developers and large-scale multiplayer servers.
+          High-retention trailers, story condensations, and concept cuts crafted for indie game developers, sci-fi worlds, and multiplayer events.
         </div>
 
         <div class="hero-actions">
@@ -265,18 +262,19 @@
       </div>
     </section>
 
+    <!-- SELECTED REELS (1 Featured + 4 Smaller Grid Cards) -->
     <section id="reels" class="section-block reels-section">
       <div class="container">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-eyebrow mono-meta">ACT II // CURATED SHOWCASE</span>
+            <span class="section-eyebrow mono-meta">PORTFOLIO // CURATED SHOWCASE</span>
             <h2 class="section-heading reveal-text">SELECTED REELS</h2>
           </div>
 
           <div class="category-filters" role="tablist" aria-label="Filter projects by category">
             <button class="filter-btn is-active mono-meta" data-filter="all" type="button">ALL REELS</button>
-            <button class="filter-btn mono-meta" data-filter="cinematic" type="button">CINEMATIC &amp; STORY</button>
-            <button class="filter-btn mono-meta" data-filter="teaser" type="button">ACTION &amp; TEASERS</button>
+            <button class="filter-btn mono-meta" data-filter="smp" type="button">SMP &amp; LORE</button>
+            <button class="filter-btn mono-meta" data-filter="game" type="button">SCI-FI &amp; MYSTERY</button>
             <button class="filter-btn mono-meta" data-filter="production" type="button">IN PRODUCTION</button>
           </div>
         </div>
@@ -285,15 +283,16 @@
       </div>
     </section>
 
-    <section id="anatomy" class="section-block anatomy-section">
+    <!-- PROCESS: HONEST WORKFLOW -->
+    <section id="process" class="section-block anatomy-section">
       <div class="container">
         <div class="section-header">
           <div class="section-title-group">
-            <span class="section-eyebrow mono-meta">ACT III // METHODOLOGY</span>
-            <h2 class="section-heading reveal-text">ANATOMY OF A TRAILER</h2>
+            <span class="section-eyebrow mono-meta">WORKFLOW // METHODOLOGY</span>
+            <h2 class="section-heading reveal-text">HOW A TRAILER IS CUT</h2>
           </div>
           <p class="section-lead">
-            A trailer is not a highlight reel—it is a compressed three-act film engineered to command attention in the first three seconds.
+            Hours of raw gameplay, multi-part story arcs, or disparate clips distilled into a cohesive, music-driven cut built to hold attention.
           </p>
         </div>
 
@@ -306,44 +305,45 @@
           <div class="anatomy-grid">
             <article class="anatomy-act" data-act="1">
               <div class="act-meta mono-meta">
-                <span>ACT I // 00:00 – 00:05</span>
-                <span class="act-tag">THE COLD OPEN</span>
+                <span>STAGE 01</span>
+                <span class="act-tag">CURATION</span>
               </div>
-              <h3 class="act-title">THE HOOK</h3>
+              <h3 class="act-title">FOOTAGE MINING</h3>
               <p class="act-desc">
-                Zero wasted frames. We open on stark atmosphere, an immediate sonic anomaly, or a single narrative question designed to stop the scroll on Steam or YouTube.
+                Pulling only the strongest establishing shots, turning points, and sharpest dialogue lines from long-form footage or existing trailers—cutting every wasted frame.
               </p>
-              <div class="act-specs mono-meta">VISUAL CONTRAST · SILENCE BEFORE IMPACT</div>
+              <div class="act-specs mono-meta">STORY SELECTION · ZERO FILLER</div>
             </article>
 
             <article class="anatomy-act" data-act="2">
               <div class="act-meta mono-meta">
-                <span>ACT II // 00:05 – 00:45</span>
-                <span class="act-tag">RHYTHM &amp; TENSION</span>
+                <span>STAGE 02</span>
+                <span class="act-tag">SCORE &amp; TEMPO</span>
               </div>
-              <h3 class="act-title">ESCALATION</h3>
+              <h3 class="act-title">MUSIC-DRIVEN PACING</h3>
               <p class="act-desc">
-                Gameplay and world-building cut strictly to tempo. Layered foley, risers, sub-bass tension, and deliberate micro-pauses build inescapable momentum.
+                Matching the exact track to the story’s emotional weight—editing scenes around bass hits, orchestral swells, and deliberate moments of silence before impact.
               </p>
-              <div class="act-specs mono-meta">CUSTOM SFX · FRAME-ACCURATE PACING</div>
+              <div class="act-specs mono-meta">BEAT TIMING · CONTRAST &amp; PAUSES</div>
             </article>
 
             <article class="anatomy-act" data-act="3">
               <div class="act-meta mono-meta">
-                <span>ACT III // 00:45 – END</span>
-                <span class="act-tag">CLIMAX &amp; CONVERSION</span>
+                <span>STAGE 03</span>
+                <span class="act-tag">COHESION</span>
               </div>
-              <h3 class="act-title">THE DROP</h3>
+              <h3 class="act-title">NARRATIVE FLOW</h3>
               <p class="act-desc">
-                The crescendo peaks, cuts to black at maximum tension, and lands on an unmistakable title slate—converting hype directly into Steam wishlists or server joins.
+                Weaving separate clips and voiceovers into one continuous arc that builds tension from the opening second straight into the final title card.
               </p>
-              <div class="act-specs mono-meta">DYNAMIC COLOR · TITLE END-SLATE</div>
+              <div class="act-specs mono-meta">VO WEAVING · TITLE PAYOFF</div>
             </article>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- SERVICES -->
     <section id="services" class="section-block services-section">
       <div class="container">
         <div class="section-header">
@@ -357,58 +357,59 @@
           <div class="service-row">
             <div class="service-num mono-meta">01</div>
             <div class="service-main">
-              <h3 class="service-title">STEAM INDIE GAME TRAILERS</h3>
+              <h3 class="service-title">INDIE &amp; GAME LAUNCH TRAILERS</h3>
               <p class="service-desc">
-                Announcement, gameplay, and launch trailers built around your game’s core loop and atmosphere. Structured to stand out in Steam Next Fest, showcases, and store pages.
+                Announcement, concept, and launch trailers cut from your captured gameplay or existing clips—structured around score pacing and momentum to drive Steam wishlists.
               </p>
             </div>
             <div class="service-deliverables mono-meta">
-              <span>STORYBOARDING</span>
-              <span>SOUND DESIGN &amp; MIX</span>
-              <span>COLOR GRADING</span>
+              <span>FOOTAGE CUTDOWN</span>
+              <span>SCORE &amp; PACING</span>
+              <span>STEAM STORE READY</span>
             </div>
           </div>
 
           <div class="service-row">
             <div class="service-num mono-meta">02</div>
             <div class="service-main">
-              <h3 class="service-title">SERVER &amp; SMP EVENT CINEMATICS</h3>
+              <h3 class="service-title">SMP, SERVER &amp; ARC CINEMATICS</h3>
               <p class="service-desc">
-                High-stakes seasonal launches, faction war teasers, and narrative world prologues that transform multiplayer events into unforgettable cinema.
+                Turning multi-episode story arcs, faction wars, and server launches into tight movie-style trailers that capture the stakes and hook viewers immediately.
               </p>
             </div>
             <div class="service-deliverables mono-meta">
-              <span>CAMERA DIRECTION</span>
-              <span>3-ACT NARRATIVE</span>
-              <span>4K 60FPS MASTER</span>
+              <span>MULTI-ARC EDITING</span>
+              <span>DIALOGUE SELECTION</span>
+              <span>TENSION &amp; MOMENTUM</span>
             </div>
           </div>
 
           <div class="service-row">
             <div class="service-num mono-meta">03</div>
             <div class="service-main">
-              <h3 class="service-title">HIGH-RETENTION COLD OPENS</h3>
+              <h3 class="service-title">CONCEPT &amp; MYSTERY TEASERS</h3>
               <p class="service-desc">
-                Cinematic first-30-second intros and lore prologues for creators and studios who need immediate theatrical authority and audience retention.
+                Focused 60–90 second teasers built from single long-form videos or raw lore footage—using atmosphere, dialogue timing, and suspense to spark curiosity.
               </p>
             </div>
             <div class="service-deliverables mono-meta">
-              <span>RETENTION PACING</span>
-              <span>SFX &amp; FOLEY</span>
-              <span>TITLE DESIGN</span>
+              <span>SINGLE-VIDEO CUT</span>
+              <span>MUSIC CURATION</span>
+              <span>HIGH RETENTION</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- END CREDITS / CONTACT -->
     <footer id="contact" class="section-block contact-footer">
       <div class="container">
         <div class="credits-lockup">
           <span class="mono-meta credits-eyebrow">END CREDITS // START A PROJECT</span>
           <h2 class="credits-title reveal-text">LET’S CUT YOUR NEXT TRAILER.</h2>
           <p class="credits-sub">
-            Available for freelance commissions on Steam indie titles, game reveals, and flagship server events.
+            Available for freelance commissions on Steam indie titles, game concept cuts, and flagship server events.
           </p>
         </div>
 
@@ -437,7 +438,7 @@
         </div>
 
         <div class="footer-bottom mono-meta">
-          <span>DIRECTED &amp; EDITED BY TERRA PRODUCTION</span>
+          <span>EDITED &amp; CURATED BY TERRA PRODUCTION</span>
           <span>© <span id="current-year">2026</span> TERRA PRODUCTION · ALL RIGHTS RESERVED</span>
         </div>
       </div>
@@ -464,19 +465,19 @@
             <div id="modal-player-frame" class="modal-player-frame"></div>
           </div>
           <div class="cinema-left-titlebar">
-            <span id="modal-genre" class="mono-meta modal-genre">DARK ACTION THRILLER</span>
+            <span id="modal-genre" class="mono-meta modal-genre">ACTION / FACTION WAR</span>
             <h3 id="modal-title" class="modal-title">PROJECT TITLE</h3>
           </div>
         </div>
 
         <aside class="cinema-right-col">
           <div class="breakdown-col">
-            <span class="mono-meta breakdown-label">OBJECTIVE &amp; DIRECTION</span>
+            <span class="mono-meta breakdown-label">APPROACH &amp; EDITING</span>
             <p id="modal-objective" class="breakdown-text"></p>
           </div>
 
           <div class="breakdown-col">
-            <span class="mono-meta breakdown-label">CRAFT &amp; DELIVERABLES</span>
+            <span class="mono-meta breakdown-label">WHAT WAS DONE</span>
             <div id="modal-craft-tags" class="craft-tags"></div>
           </div>
 
@@ -491,6 +492,6 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>
