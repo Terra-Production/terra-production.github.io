@@ -7,12 +7,15 @@
   <meta name="description" content="Every story deserves a blockbuster trailer. Cinematic trailers for Steam indie games, Minecraft SMPs, and narrative worlds by Terra Production." />
   <meta name="theme-color" content="#030508" />
 
+  <!-- Browser Tab Icon (Favicon). Later you can replace href with "favicon.png" -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23030508'/%3E%3Crect x='4' y='4' width='56' height='56' fill='none' stroke='%23233142' stroke-width='2'/%3E%3Cpath d='M18 19H46V25H35.5V46H28.5V25H18V19Z' fill='%23EEF2F6'/%3E%3Ccircle cx='46' cy='44' r='3' fill='%2338BDF8'/%3E%3C/svg%3E" />
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body class="is-intro-active">
 
@@ -28,12 +31,12 @@
   </div>
 
   <!-- =========================================================
-       PRELOADER / INTRO: "THE TIMELINE SCRUB"
+       PRELOADER / INTRO: "THE TIMELINE SCRUB" (6.0s SMOOTH JOG-WHEEL)
        ========================================================= -->
   <div id="intro-overlay" class="intro-overlay" aria-label="Intro sequence">
     <div class="intro-topbar">
       <span class="mono-meta">SEQ // TERRA_MASTER_CUT_V4</span>
-      <span class="mono-meta" id="intro-status">INITIALIZING TIMELINE...</span>
+      <span class="mono-meta" id="intro-status">LOADING SEQUENCE...</span>
       <button id="skip-intro" class="skip-intro-btn" type="button">[ SKIP INTRO · ESC ]</button>
     </div>
 
@@ -44,14 +47,27 @@
         <span class="crop-mark bl"></span>
         <span class="crop-mark br"></span>
 
-        <div id="intro-scrub-flash" class="intro-scrub-flash"></div>
-        <div id="intro-scrub-label" class="intro-scrub-label mono-meta"></div>
+        <!-- Real Scrubbing Footage Frames Inside Monitor -->
+        <div class="intro-footage-stage">
+          <div id="intro-frame-1" class="intro-footage-frame" style="background-image: url('https://img.youtube.com/vi/A9oA2TuVNFM/maxresdefault.jpg');"></div>
+          <div id="intro-frame-2" class="intro-footage-frame intro-footage-zoom" style="background-image: url('https://img.youtube.com/vi/A9oA2TuVNFM/maxresdefault.jpg');"></div>
+          <div class="intro-footage-vignette"></div>
+          <div id="intro-scrub-label" class="intro-scrub-label mono-meta">CLIP 01 // ATMOSPHERE</div>
+        </div>
 
-        <div id="intro-locked-preview" class="intro-locked-preview">
-          <div class="intro-preview-horizon"></div>
-          <div class="intro-preview-flare"></div>
-          <span class="intro-preview-eyebrow mono-meta">FRAME LOCKED // 2.39:1</span>
-          <div class="intro-preview-title">TERRA PRODUCTION</div>
+        <!-- 1:1 Pixel-Accurate Hero Mirror (Unlocks & Scales Into Real Hero) -->
+        <div id="intro-hero-mirror" class="intro-hero-mirror">
+          <div class="hero-kicker">
+            <span class="mono-meta">DIRECTING · TRAILER EDITING · SOUND DESIGN</span>
+          </div>
+          <div class="hero-title">
+            <span class="hero-title-line">TERRA</span>
+            <span class="hero-title-line hero-title-thin">PRODUCTION</span>
+          </div>
+          <p class="hero-slogan">Every story deserves a blockbuster trailer.</p>
+          <div class="hero-subcopy">
+            High-impact trailers, world prologues, and launch cinematics crafted for Steam indie developers and large-scale multiplayer servers.
+          </div>
         </div>
 
         <div class="intro-monitor-hud">
@@ -61,6 +77,7 @@
       </div>
     </div>
 
+    <!-- NLE Architectural Timeline -->
     <div id="intro-timeline" class="intro-timeline">
       <div class="timeline-ruler" id="timeline-ruler">
         <span>00:00</span>
@@ -79,10 +96,10 @@
         <div class="track-row">
           <div class="track-label mono-meta">V1 // PIC</div>
           <div class="track-lane">
-            <div class="clip-block" id="clip-1" style="left: 2%; width: 22%;">
+            <div class="clip-block" id="clip-1" style="left: 2%; width: 25%;">
               <span class="mono-meta">01_COLD_OPEN</span>
             </div>
-            <div class="clip-block" id="clip-2" style="left: 25%; width: 32%;">
+            <div class="clip-block" id="clip-2" style="left: 28%; width: 29%;">
               <span class="mono-meta">02_ESCALATION_CUT</span>
             </div>
             <div id="target-clip" class="clip-block clip-target" style="left: 58%; width: 34%;">
@@ -110,80 +127,38 @@
   </div>
 
   <!-- =========================================================
-       GLOBAL 2.5D DEPTH STAGE
+       GLOBAL 2.5D DEPTH STAGE (SMOKED OBSIDIAN FORTRESS & RIDGE)
        ========================================================= -->
   <div id="parallax-stage" class="parallax-stage" aria-hidden="true">
-    <div class="depth-layer layer-sky" data-depth="0.08">
-      <div class="sky-eclipse-glow"></div>
-      <div class="sky-horizon-grid"></div>
+    <!-- Optional custom image backdrop (activated automatically if customHeroBgUrl is set in script.js) -->
+    <div id="custom-hero-bg" class="depth-layer custom-hero-bg" data-depth="0.14"></div>
+
+    <!-- Layer 0: Deep Smoked Slate Sky -->
+    <div class="depth-layer layer-sky" data-depth="0.06">
+      <div class="sky-atmosphere-haze"></div>
     </div>
 
-    <div class="depth-layer layer-mountains-far" data-depth="0.18">
-      <svg class="stage-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="farRidgeFill" x1="960" y1="360" x2="960" y2="1080" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#142d47"/>
-            <stop offset="45%" stop-color="#0a1624"/>
-            <stop offset="100%" stop-color="#030508"/>
-          </linearGradient>
-        </defs>
-        <path d="M-120 1080 L-120 690 L140 590 L380 675 L640 495 L830 585 L1085 450 L1340 595 L1610 510 L1850 630 L2040 560 L2040 1080 Z"
-              fill="url(#farRidgeFill)"
-              stroke="rgba(125, 211, 252, 0.28)"
-              stroke-width="1.5"/>
-      </svg>
-    </div>
+    <!-- Layer 1: Far Organic Mountain Ridge (Procedural Canvas) -->
+    <canvas id="canvas-far-ridge" class="depth-layer stage-canvas" data-depth="0.16"></canvas>
 
-    <div class="depth-layer layer-fog" data-depth="0.28">
+    <!-- Layer 2: Drifting Low Storm Mist -->
+    <div class="depth-layer layer-fog" data-depth="0.24">
       <div class="fog-band fog-band-1"></div>
       <div class="fog-band fog-band-2"></div>
-      <div class="anamorphic-horizon"></div>
     </div>
 
-    <div class="depth-layer layer-monolith-mid" data-depth="0.38">
-      <svg class="stage-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="midMonolith" x1="960" y1="220" x2="960" y2="980" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#1b3a57"/>
-            <stop offset="45%" stop-color="#08121d"/>
-            <stop offset="100%" stop-color="#030508"/>
-          </linearGradient>
-          <linearGradient id="midRidgeFill" x1="960" y1="580" x2="960" y2="1080" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#0b1826"/>
-            <stop offset="100%" stop-color="#030508"/>
-          </linearGradient>
-        </defs>
-        <path d="M885 900 L922 250 L960 205 L998 250 L1035 900 Z"
-              fill="url(#midMonolith)"
-              stroke="rgba(56, 189, 248, 0.38)"
-              stroke-width="1.5"/>
-        <line x1="960" y1="265" x2="960" y2="620" stroke="#38BDF8" stroke-width="2" stroke-opacity="0.65"/>
-        <path d="M-120 1080 L-120 800 L240 695 L530 785 L810 660 L1145 735 L1460 635 L1760 755 L2040 690 L2040 1080 Z"
-              fill="url(#midRidgeFill)"
-              stroke="rgba(148, 197, 238, 0.18)"
-              stroke-width="1.2"/>
-      </svg>
-    </div>
+    <!-- Layer 3: Detailed Obsidian Fortress & Cliff Crag (Procedural Canvas) -->
+    <canvas id="canvas-fortress" class="depth-layer stage-canvas" data-depth="0.34"></canvas>
 
-    <div class="depth-layer layer-foreground" data-depth="0.58">
-      <svg class="stage-svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M-140 1080 L-140 780 L120 845 L390 980 L480 1080 Z" fill="#030508" stroke="rgba(56, 189, 248, 0.14)" stroke-width="1"/>
-        <path d="M2060 1080 L2060 740 L1780 830 L1490 990 L1380 1080 Z" fill="#030508" stroke="rgba(56, 189, 248, 0.14)" stroke-width="1"/>
-      </svg>
-    </div>
-
-    <canvas id="dust-canvas" class="depth-layer dust-canvas" data-depth="0.48"></canvas>
+    <!-- Layer 4: Multi-tier Ash & Dust Motes (Procedural Canvas) -->
+    <canvas id="dust-canvas" class="depth-layer stage-canvas" data-depth="0.52"></canvas>
   </div>
 
   <!-- =========================================================
-       STICKY NAVIGATION HEADER
+       STICKY NAVIGATION HEADER (CLEAN TYPOGRAPHIC BRANDING)
        ========================================================= -->
   <header id="site-header" class="site-header">
     <a href="#hero" class="brand-lockup">
-      <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M3 19L10.5 5L14.5 12.5L17 8.5L21 19H3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter"/>
-        <circle cx="17" cy="5.5" r="1.2" fill="#38BDF8"/>
-      </svg>
       <span class="brand-name">TERRA PRODUCTION</span>
     </a>
 
@@ -227,7 +202,7 @@
        ========================================================= -->
   <main id="main-content">
     <section id="hero" class="hero-section">
-      <div class="hero-inner depth-layer" data-depth="0.22">
+      <div class="hero-inner depth-layer" data-depth="0.20">
         <div class="hero-kicker">
           <span class="mono-meta">DIRECTING · TRAILER EDITING · SOUND DESIGN</span>
         </div>
@@ -446,7 +421,7 @@
   </main>
 
   <!-- =========================================================
-       CINEMA PLAYER MODAL
+       CINEMA PLAYER MODAL (WIDESCREEN SPLIT LAYOUT)
        ========================================================= -->
   <div id="cinema-modal" class="cinema-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modal-title" data-lenis-prevent>
     <div class="cinema-modal-backdrop" id="modal-backdrop"></div>
@@ -459,26 +434,34 @@
         </button>
       </div>
 
-      <div class="cinema-stage">
-        <div id="modal-player-frame" class="modal-player-frame"></div>
-      </div>
-
-      <div class="cinema-breakdown">
-        <div class="breakdown-left">
-          <span id="modal-genre" class="mono-meta modal-genre">DARK ACTION THRILLER</span>
-          <h3 id="modal-title" class="modal-title">PROJECT TITLE</h3>
+      <div class="cinema-modal-body">
+        <!-- LEFT COLUMN: Huge Video Player + Genre & Title Underneath -->
+        <div class="cinema-left-col">
+          <div class="cinema-stage">
+            <div id="modal-player-frame" class="modal-player-frame"></div>
+          </div>
+          <div class="cinema-left-titlebar">
+            <span id="modal-genre" class="mono-meta modal-genre">DARK ACTION THRILLER</span>
+            <h3 id="modal-title" class="modal-title">PROJECT TITLE</h3>
+          </div>
         </div>
 
-        <div class="breakdown-details">
+        <!-- RIGHT COLUMN: Objective Description + Craft Tags -->
+        <aside class="cinema-right-col">
           <div class="breakdown-col">
             <span class="mono-meta breakdown-label">OBJECTIVE &amp; DIRECTION</span>
             <p id="modal-objective" class="breakdown-text"></p>
           </div>
+
           <div class="breakdown-col">
             <span class="mono-meta breakdown-label">CRAFT &amp; DELIVERABLES</span>
             <div id="modal-craft-tags" class="craft-tags"></div>
           </div>
-        </div>
+
+          <div class="breakdown-specs mono-meta" id="modal-side-specs">
+            MASTERED FOR HIGH RETENTION
+          </div>
+        </aside>
       </div>
     </div>
   </div>
@@ -486,6 +469,6 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
