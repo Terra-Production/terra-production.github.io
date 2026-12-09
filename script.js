@@ -1,8 +1,7 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V4)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V5)
    ========================================================================== */
 
-// Force browser to always start at the top on page refresh
 if ("scrollRestoration" in history) {
   history.scrollRestoration = "manual";
 }
@@ -12,7 +11,11 @@ const SITE_CONFIG = {
   email: "mrtir.media@gmail.com",
   discordTag: "terra_production", // <- Вставь сюда свой точный Discord тег
   youtubeUrl: "https://www.youtube.com/@Terra_Production",
-  customHeroBgUrl: "" // <- Если сгенерируешь картинку фона (например "bg.jpg"), впиши имя файла сюда
+  assets: {
+    sky: "bg-sky.png",          // Автоматически попробует .jpg, если .png не найден
+    citadel: "bg-citadel.png",
+    foreground: "bg-foreground.png"
+  }
 };
 
 const PORTFOLIO_REELS = [
@@ -82,6 +85,7 @@ document.addEventListener("DOMContentLoaded", () => {
   gsap.registerPlugin(ScrollTrigger);
 
   applySiteConfig();
+  initSceneAssets();
 
   const lenis = new Lenis({
     duration: 1.15,
@@ -103,7 +107,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initCinemaModal(lenis);
   initNavigation(lenis);
   initCustomCursor();
-  initProceduralLandscape();
   initParallaxCamera();
   initDustParticles();
   initScrollAnimations();
@@ -124,6 +127,137 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 /* ==========================================================================
+   SCENE ART ASSETS + AUTOMATIC WHITE-BACKGROUND STRIPPER SAFETY
+   ========================================================================== */
+function initSceneAssets() {
+  const skyEls = document.querySelectorAll('[data-asset="sky"]');
+  const citadelEls = document.querySelectorAll('[data-asset="citadel"]');
+  const fgEls = document.querySelectorAll('[data-asset="foreground"]');
+  const introFrame1 = document.getElementById("intro-frame-1");
+
+  // Load sky with .png -> .jpg fallback
+  const loadSky = (src, fallbackSrc) => {
+    const tester = new Image();
+    tester.onload = () => {
+      skyEls.forEach((el) => (el.src = src));
+      if (introFrame1) introFrame1.style.backgroundImage = `url('${src}')`;
+    };
+    tester.onerror = () => {
+      if (fallbackSrc) loadSky(fallbackSrc, null);
+    };
+    tester.src = src;
+  };
+  const skyFallback = SITE_CONFIG.assets.sky.endsWith(".png")
+    ? SITE_CONFIG.assets.sky.replace(/\.png$/i, ".jpg")
+    : SITE_CONFIG.assets.sky.replace(/\.jpg$/i, ".png");
+  loadSky(SITE_CONFIG.assets.sky, skyFallback);
+
+  // Load foreground & citadel with smart edge-seeded white removal if file lacks real alpha
+  const loadCutoutLayer = (src, targetEls) => {
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0);
+
+        const corner = ctx.getImageData(2, 2, 1, 1).data;
+        const isOpaqueWhite =
+          corner[3] > 235 && corner[0] > 235 && corner[1] > 235 && corner[2] > 235;
+
+        if (!isOpaqueWhite) {
+          targetEls.forEach((el) => (el.src = src));
+          return;
+        }
+
+        // Edge-seeded BFS flood fill removes ONLY exterior white background (keeps internal details safe!)
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+        const visited = new Uint8Array(w * h);
+        const queue = new Int32Array(w * h);
+        let head = 0;
+        let tail = 0;
+
+        const isNearWhite = (idx4) =>
+          data[idx4] > 224 && data[idx4 + 1] > 224 && data[idx4 + 2] > 224;
+
+        // Seed top row & left/right edges
+        for (let x = 0; x < w; x++) {
+          if (isNearWhite(x * 4)) {
+            visited[x] = 1;
+            queue[tail++] = x;
+          }
+        }
+        for (let y = 0; y < h; y++) {
+          const left = y * w;
+          const right = y * w + (w - 1);
+          if (!visited[left] && isNearWhite(left * 4)) {
+            visited[left] = 1;
+            queue[tail++] = left;
+          }
+          if (!visited[right] && isNearWhite(right * 4)) {
+            visited[right] = 1;
+            queue[tail++] = right;
+          }
+        }
+
+        while (head < tail) {
+          const p = queue[head++];
+          const p4 = p * 4;
+          data[p4 + 3] = 0;
+
+          const x = p % w;
+          const y = (p - x) / w;
+
+          if (x > 0) {
+            const np = p - 1;
+            if (!visited[np] && isNearWhite(np * 4)) {
+              visited[np] = 1;
+              queue[tail++] = np;
+            }
+          }
+          if (x < w - 1) {
+            const np = p + 1;
+            if (!visited[np] && isNearWhite(np * 4)) {
+              visited[np] = 1;
+              queue[tail++] = np;
+            }
+          }
+          if (y > 0) {
+            const np = p - w;
+            if (!visited[np] && isNearWhite(np * 4)) {
+              visited[np] = 1;
+              queue[tail++] = np;
+            }
+          }
+          if (y < h - 1) {
+            const np = p + w;
+            if (!visited[np] && isNearWhite(np * 4)) {
+              visited[np] = 1;
+              queue[tail++] = np;
+            }
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+        const cleanUrl = canvas.toDataURL("image/png");
+        targetEls.forEach((el) => (el.src = cleanUrl));
+      } catch {
+        targetEls.forEach((el) => (el.src = src));
+      }
+    };
+    img.src = src;
+  };
+
+  loadCutoutLayer(SITE_CONFIG.assets.citadel, citadelEls);
+  loadCutoutLayer(SITE_CONFIG.assets.foreground, fgEls);
+}
+
+/* ==========================================================================
    CONFIG & UTILS
    ========================================================================== */
 function applySiteConfig() {
@@ -131,7 +265,6 @@ function applySiteConfig() {
   const discordText = document.getElementById("discord-handle-text");
   const ytLink = document.getElementById("contact-yt-link");
   const yearEl = document.getElementById("current-year");
-  const customBg = document.getElementById("custom-hero-bg");
 
   if (emailLink) {
     emailLink.href = `mailto:${SITE_CONFIG.email}`;
@@ -145,10 +278,6 @@ function applySiteConfig() {
   }
   if (yearEl) {
     yearEl.textContent = new Date().getFullYear();
-  }
-  if (customBg && SITE_CONFIG.customHeroBgUrl.trim() !== "") {
-    customBg.style.backgroundImage = `url('${SITE_CONFIG.customHeroBgUrl}')`;
-    customBg.style.opacity = "0.75";
   }
 
   const copyBtn = document.getElementById("copy-discord-btn");
@@ -230,8 +359,6 @@ function createIntroTimeline(lenis) {
     return lane ? lane.clientWidth : 600;
   };
 
-  // Smooth C1-continuous jog-wheel trajectory (zero stops, zero jerks)
-  // Sweeps smoothly from 0 -> overshoots gently to ~0.78 -> glides back onto 0.685
   const getJogWheelPosition = (u) => {
     const smooth = u * u * (3 - 2 * u);
     return 0.685 * smooth + 0.38 * Math.pow(u, 1.3) * Math.sin(Math.PI * u);
@@ -244,7 +371,6 @@ function createIntroTimeline(lenis) {
     clip1.classList.toggle("is-scanning", clamped >= 0.02 && clamped < 0.27);
     clip2.classList.toggle("is-scanning", clamped >= 0.27 && clamped < 0.57);
 
-    // Real footage crossfades inside monitor based on playhead position
     if (clamped < 0.28) {
       frame1.style.opacity = String(Math.min(0.85, clamped * 4.5));
       frame1.style.transform = `scale(${1.05 + clamped * 0.25})`;
@@ -262,7 +388,7 @@ function createIntroTimeline(lenis) {
       const local = Math.min(1, (clamped - 0.58) / 0.18);
       frame1.style.opacity = "0";
       frame2.style.opacity = String(Math.max(0, 0.85 * (1 - local)));
-      heroMirror.style.opacity = String(local * 0.95);
+      heroMirror.style.opacity = String(local * 0.98);
       scrubLabel.textContent = u > 0.88 ? "SEEKING HERO CUE..." : "CLIP 03 // TERRA_MASTER";
       scrubLabel.style.opacity = String(Math.max(0, 0.7 * (1 - local)));
     }
@@ -322,7 +448,6 @@ function createIntroTimeline(lenis) {
     overlay.style.display = "flex";
     gsap.set(overlay, { opacity: 1 });
     gsap.set(monitor, { scale: 1, opacity: 1, borderColor: "rgba(238,242,246,0.12)" });
-    // Mirror starts scaled down proportionally so when monitor zooms by expandScale, it lands 1:1 with real Hero!
     gsap.set(heroMirror, { scale: 1 / expandScale, opacity: 0 });
     gsap.set(timelineWrap, { y: 0, opacity: 1 });
     gsap.set(ruler, { scaleX: 0, opacity: 0 });
@@ -340,15 +465,12 @@ function createIntroTimeline(lenis) {
 
     masterTl = gsap.timeline({ onComplete: finishIntro });
 
-    // Beat 1 (0.0s - 0.85s): Smooth Timeline & Monitor Init
     masterTl
       .to(ruler, { scaleX: 1, opacity: 1, duration: 0.75, ease: "power3.out" })
       .to(playhead, { opacity: 1, duration: 0.45 }, "<0.25")
       .add(() => {
         statusEl.textContent = "SCRUBBING SEQUENCE...";
       })
-
-      // Beat 2 (0.85s - 4.05s): ONE Continuous Smooth Jog-Wheel Scrub (3.2s)
       .to(jog, {
         u: 1,
         duration: 3.2,
@@ -359,8 +481,6 @@ function createIntroTimeline(lenis) {
           updateScrubVisuals(pos, jog.u);
         }
       })
-
-      // Beat 3 (4.05s - 4.80s): Frame Lock & Crisp Focus (0.75s)
       .add(() => {
         clip1.classList.remove("is-scanning");
         clip2.classList.remove("is-scanning");
@@ -370,8 +490,6 @@ function createIntroTimeline(lenis) {
       })
       .to(monitor, { borderColor: "rgba(56, 189, 248, 0.55)", duration: 0.35 })
       .to(heroMirror, { opacity: 1, duration: 0.45, ease: "power2.out" }, "<")
-
-      // Beat 4 (4.80s - 6.00s): Seamless 1:1 Expansion Into Real Hero (1.2s)
       .to(timelineWrap, { y: 50, opacity: 0, duration: 0.65, ease: "power2.in" }, "+=0.35")
       .to(
         monitor,
@@ -401,184 +519,10 @@ function createIntroTimeline(lenis) {
 }
 
 /* ==========================================================================
-   PROCEDURAL SMOKED OBSIDIAN FORTRESS & FRACTAL RIDGE CANVAS
-   ========================================================================== */
-function initProceduralLandscape() {
-  const farCanvas = document.getElementById("canvas-far-ridge");
-  const fortCanvas = document.getElementById("canvas-fortress");
-  if (!farCanvas || !fortCanvas) return;
-
-  // Deterministic pseudo-random so ridge shape is stable across resizes
-  const seededNoise = (x, seed = 42) => {
-    const n = Math.sin(x * 12.9898 + seed * 78.233) * 43758.5453;
-    return n - Math.floor(n);
-  };
-
-  const fractalHeight = (normX, octaves = 5, seed = 10) => {
-    let val = 0;
-    let amp = 0.5;
-    let freq = 2.2;
-    for (let o = 0; o < octaves; o++) {
-      const x = normX * freq;
-      const i = Math.floor(x);
-      const f = x - i;
-      const smoothF = f * f * (3 - 2 * f);
-      const a = seededNoise(i, seed + o * 17);
-      const b = seededNoise(i + 1, seed + o * 17);
-      val += (a + (b - a) * smoothF) * amp;
-      amp *= 0.48;
-      freq *= 2.15;
-    }
-    return val;
-  };
-
-  const drawFarRidge = () => {
-    const w = (farCanvas.width = farCanvas.offsetWidth);
-    const h = (farCanvas.height = farCanvas.offsetHeight);
-    const ctx = farCanvas.getContext("2d");
-    ctx.clearRect(0, 0, w, h);
-
-    // Subtle cold smoked slate mountain ridge — zero harsh outlines
-    const grad = ctx.createLinearGradient(0, h * 0.44, 0, h);
-    grad.addColorStop(0, "rgba(24, 36, 50, 0.85)");
-    grad.addColorStop(0.45, "rgba(10, 16, 24, 0.94)");
-    grad.addColorStop(1, "rgba(3, 5, 8, 1)");
-
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    const step = 4;
-    for (let x = 0; x <= w; x += step) {
-      const nx = x / w;
-      const valleyDip = Math.sin(nx * Math.PI) * 0.08;
-      const n = fractalHeight(nx, 6, 19);
-      const y = h * (0.64 - n * 0.24 - valleyDip);
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-  };
-
-  const drawFortressAndCrag = () => {
-    const w = (fortCanvas.width = fortCanvas.offsetWidth);
-    const h = (fortCanvas.height = fortCanvas.offsetHeight);
-    const ctx = fortCanvas.getContext("2d");
-    ctx.clearRect(0, 0, w, h);
-
-    const cx = w * 0.5;
-    const baseCragY = h * 0.62;
-    const scale = Math.min(w / 1440, 1.15);
-
-    // 1) Central Brutalist Fortress Silhouette
-    ctx.save();
-    ctx.translate(cx, baseCragY);
-    ctx.scale(scale, scale);
-
-    const fortGrad = ctx.createLinearGradient(0, -230, 0, 180);
-    fortGrad.addColorStop(0, "#121b26");
-    fortGrad.addColorStop(0.55, "#080d14");
-    fortGrad.addColorStop(1, "#030508");
-
-    ctx.fillStyle = fortGrad;
-
-    // Outer stepped bastion walls
-    ctx.beginPath();
-    ctx.moveTo(-210, 120);
-    ctx.lineTo(-195, -20);
-    ctx.lineTo(-165, -20);
-    ctx.lineTo(-165, -45);
-    ctx.lineTo(-140, -45);
-    ctx.lineTo(-140, -25);
-    // Left flanking watchtower
-    ctx.lineTo(-115, -25);
-    ctx.lineTo(-110, -115);
-    ctx.lineTo(-96, -135);
-    ctx.lineTo(-82, -115);
-    ctx.lineTo(-76, -40);
-    // Inner battlements & buttress bridge
-    ctx.lineTo(-50, -40);
-    ctx.lineTo(-46, -165);
-    // Central towering Keep / Crowned Spire
-    ctx.lineTo(-28, -165);
-    ctx.lineTo(-28, -195);
-    ctx.lineTo(-14, -195);
-    ctx.lineTo(-14, -178);
-    ctx.lineTo(0, -235);
-    ctx.lineTo(14, -178);
-    ctx.lineTo(14, -195);
-    ctx.lineTo(28, -195);
-    ctx.lineTo(28, -165);
-    ctx.lineTo(46, -165);
-    ctx.lineTo(50, -40);
-    // Right flanking watchtower
-    ctx.lineTo(76, -40);
-    ctx.lineTo(82, -125);
-    ctx.lineTo(98, -148);
-    ctx.lineTo(114, -125);
-    ctx.lineTo(120, -25);
-    // Right stepped bastion
-    ctx.lineTo(145, -25);
-    ctx.lineTo(145, -48);
-    ctx.lineTo(170, -48);
-    ctx.lineTo(170, -20);
-    ctx.lineTo(200, -20);
-    ctx.lineTo(220, 120);
-    ctx.closePath();
-    ctx.fill();
-
-    // Subtle dim slit windows (barely glowing through mist)
-    ctx.fillStyle = "rgba(130, 185, 225, 0.24)";
-    const slits = [
-      [-98, -98, 3, 12],
-      [-2, -145, 4, 18],
-      [-2, -108, 4, 14],
-      [96, -106, 3, 12],
-      [-58, -15, 3, 9],
-      [56, -15, 3, 9]
-    ];
-    slits.forEach(([sx, sy, sw, sh]) => {
-      ctx.fillRect(sx, sy, sw, sh);
-    });
-
-    ctx.restore();
-
-    // 2) Jagged Foreground Cliff & Promontory Crag grounding the Fortress
-    const cragGrad = ctx.createLinearGradient(0, h * 0.56, 0, h);
-    cragGrad.addColorStop(0, "#0b1119");
-    cragGrad.addColorStop(0.5, "#05080d");
-    cragGrad.addColorStop(1, "#020305");
-
-    ctx.beginPath();
-    ctx.moveTo(0, h);
-    for (let x = 0; x <= w; x += 4) {
-      const nx = x / w;
-      const centerLift = Math.exp(-Math.pow((nx - 0.5) / 0.16, 2)) * 0.16;
-      const sideCliff = (nx < 0.2 || nx > 0.8) ? 0.08 : 0;
-      const n = fractalHeight(nx, 6, 83);
-      const y = h * (0.83 - n * 0.12 - centerLift - sideCliff);
-      ctx.lineTo(x, y);
-    }
-    ctx.lineTo(w, h);
-    ctx.closePath();
-    ctx.fillStyle = cragGrad;
-    ctx.fill();
-  };
-
-  const renderAll = () => {
-    drawFarRidge();
-    drawFortressAndCrag();
-  };
-
-  renderAll();
-  window.addEventListener("resize", renderAll);
-}
-
-/* ==========================================================================
    MULTI-LAYERED 2.5D PARALLAX CAMERA RIG
    ========================================================================== */
 function initParallaxCamera() {
-  const layers = document.querySelectorAll("[data-depth]");
+  const layers = document.querySelectorAll("#parallax-stage [data-depth], #hero [data-depth]");
   if (!layers.length) return;
 
   const isTouch = window.matchMedia("(hover: none)").matches;
@@ -600,15 +544,15 @@ function initParallaxCamera() {
   }
 
   gsap.ticker.add((time) => {
-    const driftX = Math.sin(time * 0.4) * 0.28;
-    const driftY = Math.cos(time * 0.28) * 0.18;
+    const driftX = Math.sin(time * 0.4) * 0.25;
+    const driftY = Math.cos(time * 0.28) * 0.16;
 
     const combinedX = mouseX + driftX;
     const combinedY = mouseY + driftY;
 
     controllers.forEach(({ depth, xTo, yTo }) => {
-      xTo(-combinedX * depth * 115);
-      yTo(-combinedY * depth * 65);
+      xTo(-combinedX * depth * 110);
+      yTo(-combinedY * depth * 62);
     });
   });
 }
@@ -624,7 +568,7 @@ function initDustParticles() {
   let width = 0;
   let height = 0;
   let particles = [];
-  const particleCount = window.innerWidth < 768 ? 55 : 110;
+  const particleCount = window.innerWidth < 768 ? 50 : 100;
 
   const resize = () => {
     width = canvas.width = canvas.offsetWidth;
@@ -638,10 +582,10 @@ function initDustParticles() {
         x: Math.random() * width,
         y: Math.random() * height,
         z,
-        radius: z * 1.9 + 0.4,
-        vx: (Math.random() - 0.3) * 0.42 * z,
-        vy: -(Math.random() * 0.45 + 0.1) * z,
-        alpha: z * 0.42 + 0.12,
+        radius: z * 1.85 + 0.35,
+        vx: (Math.random() - 0.3) * 0.4 * z,
+        vy: -(Math.random() * 0.44 + 0.1) * z,
+        alpha: z * 0.4 + 0.12,
         isCyan: Math.random() > 0.72
       };
     });
@@ -665,7 +609,7 @@ function initDustParticles() {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
       ctx.fillStyle = p.isCyan
-        ? `rgba(110, 195, 240, ${p.alpha})`
+        ? `rgba(120, 198, 240, ${p.alpha})`
         : `rgba(215, 224, 234, ${p.alpha * 0.8})`;
       ctx.fill();
     }
