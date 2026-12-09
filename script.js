@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V5)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V6)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -101,7 +101,6 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   gsap.ticker.lagSmoothing(0);
 
-  buildIntroWaveforms();
   renderPortfolio("all");
   initFilters();
   initCinemaModal(lenis);
@@ -111,19 +110,34 @@ document.addEventListener("DOMContentLoaded", () => {
   initDustParticles();
   initScrollAnimations();
 
-  const introController = createIntroTimeline(lenis);
-  introController.play();
+  // Disable intro completely on mobile phones & coarse-pointer touchscreens
+  const isMobileDevice =
+    window.matchMedia("(max-width: 768px)").matches ||
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
-  const replayBtn = document.getElementById("replay-intro-btn");
-  const mobileReplayBtn = document.getElementById("mobile-replay-btn");
-  const replayHandler = () => {
-    closeMobileDrawer();
+  if (isMobileDevice) {
+    const overlay = document.getElementById("intro-overlay");
+    if (overlay) overlay.style.display = "none";
+    document.body.classList.remove("is-intro-active");
     window.scrollTo(0, 0);
     lenis.scrollTo(0, { immediate: true });
-    introController.replay();
-  };
-  if (replayBtn) replayBtn.addEventListener("click", replayHandler);
-  if (mobileReplayBtn) mobileReplayBtn.addEventListener("click", replayHandler);
+    lenis.start();
+    ScrollTrigger.refresh();
+  } else {
+    buildIntroWaveforms();
+    const introController = createIntroTimeline(lenis);
+    introController.play();
+
+    const replayBtn = document.getElementById("replay-intro-btn");
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => {
+        closeMobileDrawer();
+        window.scrollTo(0, 0);
+        lenis.scrollTo(0, { immediate: true });
+        introController.replay();
+      });
+    }
+  }
 });
 
 /* ==========================================================================
@@ -135,7 +149,6 @@ function initSceneAssets() {
   const fgEls = document.querySelectorAll('[data-asset="foreground"]');
   const introFrame1 = document.getElementById("intro-frame-1");
 
-  // Load sky with .png -> .jpg fallback
   const loadSky = (src, fallbackSrc) => {
     const tester = new Image();
     tester.onload = () => {
@@ -152,7 +165,6 @@ function initSceneAssets() {
     : SITE_CONFIG.assets.sky.replace(/\.jpg$/i, ".png");
   loadSky(SITE_CONFIG.assets.sky, skyFallback);
 
-  // Load foreground & citadel with smart edge-seeded white removal if file lacks real alpha
   const loadCutoutLayer = (src, targetEls) => {
     const img = new Image();
     img.onload = () => {
@@ -174,7 +186,6 @@ function initSceneAssets() {
           return;
         }
 
-        // Edge-seeded BFS flood fill removes ONLY exterior white background (keeps internal details safe!)
         const imgData = ctx.getImageData(0, 0, w, h);
         const data = imgData.data;
         const visited = new Uint8Array(w * h);
@@ -185,7 +196,6 @@ function initSceneAssets() {
         const isNearWhite = (idx4) =>
           data[idx4] > 224 && data[idx4 + 1] > 224 && data[idx4 + 2] > 224;
 
-        // Seed top row & left/right edges
         for (let x = 0; x < w; x++) {
           if (isNearWhite(x * 4)) {
             visited[x] = 1;
