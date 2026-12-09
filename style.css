@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — COLD ANAMORPHIC NOIR / DUNE SCALE
+   TERRA PRODUCTION — COLD ANAMORPHIC NOIR / DUNE SCALE (V3)
    ========================================================================== */
 
 :root {
@@ -29,6 +29,33 @@
   padding: 0;
 }
 
+/* Clean Dark Scrollbars (Chrome/Edge/Safari via ::-webkit-scrollbar) */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030508;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(56, 189, 248, 0.32);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #38bdf8;
+}
+
+/* Firefox fallback ONLY when ::-webkit-scrollbar is unsupported */
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  .cinema-modal-shell {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(56, 189, 248, 0.35) #030508;
+  }
+}
+
 html {
   background-color: var(--bg-void);
   color: var(--text-primary);
@@ -36,8 +63,6 @@ html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(56, 189, 248, 0.35) var(--bg-void);
 }
 
 html.lenis,
@@ -130,7 +155,7 @@ img {
 }
 
 /* ==========================================================================
-   CUSTOM PRECISION TRIANGLE CURSOR (CLEAN, ZERO-LAG, ZERO OBSTRUCTION)
+   CUSTOM PRECISION TRIANGLE CURSOR
    ========================================================================== */
 .cinema-cursor {
   display: none;
@@ -153,15 +178,16 @@ img {
     pointer-events: none;
     z-index: 10000;
     color: #eef2f6;
+    opacity: 0;
     transform: translate3d(-100px, -100px, 0);
-    will-change: transform, color;
+    will-change: transform, color, opacity;
   }
 
   .cursor-triangle {
     display: block;
     transform-origin: 2px 2px;
     transition: transform 0.2s var(--ease-cinema), color 0.2s ease, filter 0.2s ease;
-    filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.7));
+    filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.85));
   }
 
   .cinema-cursor.is-hovering {
@@ -170,7 +196,7 @@ img {
 
   .cinema-cursor.is-hovering .cursor-triangle {
     transform: scale(1.18);
-    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.65));
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
   }
 }
 
@@ -329,7 +355,6 @@ img {
   color: var(--accent-ice);
 }
 
-/* NLE Timeline */
 .intro-timeline {
   position: relative;
   width: min(1040px, 100%);
@@ -483,7 +508,7 @@ img {
 }
 
 /* ==========================================================================
-   2.5D PARALLAX STAGE (HIGH-CONTRAST DUNE DEPTH + AUTONOMOUS DRIFT)
+   2.5D PARALLAX STAGE
    ========================================================================== */
 .parallax-stage {
   position: fixed;
@@ -766,7 +791,7 @@ img {
 }
 
 /* ==========================================================================
-   MAIN CONTENT & HERO SECTION (ACT I)
+   MAIN CONTENT & HERO SECTION
    ========================================================================== */
 #main-content {
   position: relative;
@@ -959,7 +984,7 @@ img {
 }
 
 /* ==========================================================================
-   ACT II: SELECTED REELS & CATEGORY FILTERS
+   SELECTED REELS & CATEGORY FILTERS
    ========================================================================== */
 .category-filters {
   display: flex;
@@ -1441,7 +1466,7 @@ img {
 }
 
 /* ==========================================================================
-   CINEMA MODAL PLAYER (CLEAN FIT + CUSTOM DARK SCROLLBAR)
+   CINEMA MODAL PLAYER (FITS VIEWPORT CLEANLY, NO UGLY WHITE SCROLLBAR)
    ========================================================================== */
 .cinema-modal {
   position: fixed;
@@ -1450,7 +1475,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: clamp(0.85rem, 2.5vw, 2rem);
+  padding: clamp(0.75rem, 2vw, 1.75rem);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.35s var(--ease-cinema);
@@ -1472,32 +1497,14 @@ img {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 960px;
-  max-height: 92vh;
+  max-width: 900px;
+  max-height: 90vh;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--border-hairline);
   background: var(--bg-void);
   transform: translateY(16px) scale(0.98);
   transition: transform 0.4s var(--ease-cinema);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(56, 189, 248, 0.4) #050910;
-}
-
-.cinema-modal-shell::-webkit-scrollbar {
-  width: 5px;
-}
-
-.cinema-modal-shell::-webkit-scrollbar-track {
-  background: #050910;
-}
-
-.cinema-modal-shell::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.38);
-}
-
-.cinema-modal-shell::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-ice);
 }
 
 .cinema-modal.is-open .cinema-modal-shell {
@@ -1508,13 +1515,13 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 1.25rem;
+  padding: 0.75rem 1.25rem;
   border-bottom: 1px solid var(--border-hairline);
 }
 
 .modal-close-btn {
   color: var(--text-primary);
-  padding: 0.35rem 0.65rem;
+  padding: 0.32rem 0.65rem;
   border: 1px solid var(--border-hairline);
   transition: border-color 0.2s ease, color 0.2s ease;
 }
@@ -1534,8 +1541,7 @@ img {
 .modal-player-frame {
   position: relative;
   width: 100%;
-  max-height: 55vh;
-  aspect-ratio: 16 / 9;
+  height: min(48vh, 480px);
 }
 
 .modal-player-frame iframe {
@@ -1553,7 +1559,7 @@ img {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 2rem;
+  padding: 1.5rem;
   text-align: center;
   background:
     radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.14) 0%, transparent 62%),
@@ -1562,26 +1568,26 @@ img {
 
 .modal-dossier-placeholder h4 {
   font-family: var(--font-display);
-  font-size: clamp(1.7rem, 3.6vw, 2.75rem);
+  font-size: clamp(1.6rem, 3.2vw, 2.5rem);
   letter-spacing: 0.16em;
-  margin: 0.6rem 0 0.5rem;
+  margin: 0.5rem 0 0.45rem;
 }
 
 .modal-dossier-sub {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   letter-spacing: 0.14em;
   color: var(--text-secondary);
 }
 
 .cinema-breakdown {
-  padding: 1.25rem 1.4rem;
+  padding: 1.15rem 1.35rem 1.25rem;
   border-top: 1px solid var(--border-hairline);
   background: var(--bg-slate);
 }
 
 .breakdown-left {
-  margin-bottom: 1rem;
+  margin-bottom: 0.85rem;
 }
 
 .modal-genre {
@@ -1591,16 +1597,16 @@ img {
 
 .modal-title {
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
   letter-spacing: 0.1em;
-  margin-top: 0.2rem;
+  margin-top: 0.15rem;
 }
 
 .breakdown-details {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
   gap: 1.25rem;
-  padding-top: 1rem;
+  padding-top: 0.9rem;
   border-top: 1px solid var(--border-hairline);
 }
 
@@ -1608,11 +1614,11 @@ img {
   display: block;
   font-size: 0.64rem;
   color: var(--text-dim);
-  margin-bottom: 0.45rem;
+  margin-bottom: 0.4rem;
 }
 
 .breakdown-text {
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 300;
   color: var(--text-secondary);
 }
@@ -1620,14 +1626,14 @@ img {
 .craft-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .craft-tag {
-  padding: 0.32rem 0.62rem;
+  padding: 0.28rem 0.58rem;
   border: 1px solid var(--border-hairline);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   letter-spacing: 0.1em;
   color: var(--text-primary);
 }
@@ -1716,6 +1722,11 @@ img {
 
   .intro-playhead {
     left: 60px;
+  }
+
+  .modal-player-frame {
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 
   .breakdown-details {
