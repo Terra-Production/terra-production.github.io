@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V9)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V10)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -17,7 +17,7 @@ window.addEventListener("pageshow", () => {
 
 const SITE_CONFIG = {
   email: "mrtir.media@gmail.com",
-  discordTag: "lord_tear", // <- Если поставил terra_production, поменяй здесь
+  discordTag: "terra_production",
   youtubeUrl: "https://www.youtube.com/@Terra_Production",
   assets: {
     sky: "bg-sky.png",
@@ -126,7 +126,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.matchMedia("(max-width: 900px)").matches ||
     window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
-  // Use Lenis ONLY on Desktop mouse devices; use native 60/120fps touch scroll on mobile
   let lenis = null;
   if (!isMobileOrTouch) {
     lenis = new Lenis({
@@ -182,7 +181,7 @@ window.addEventListener("load", () => {
 });
 
 /* ==========================================================================
-   SCENE ART ASSETS + FAST OBJECT-URL TRANSPARENCY CHECK
+   SCENE ART ASSETS
    ========================================================================== */
 function initSceneAssets() {
   const skyEls = document.querySelectorAll('[data-asset="sky"]');
@@ -365,7 +364,7 @@ function formatTimecode(progressNormalized, maxSeconds = 95) {
 }
 
 /* ==========================================================================
-   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB + SHARP FRAMES (DESKTOP ONLY)
+   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB + EXACT 1:1 VIEWPORT ASPECT MATCH
    ========================================================================== */
 function buildIntroWaveforms() {
   const a1 = document.getElementById("waveform-a1");
@@ -421,33 +420,44 @@ function createIntroTimeline(lenis) {
     return 0.685 * smooth + 0.38 * Math.pow(u, 1.3) * Math.sin(Math.PI * u);
   };
 
-  const updateScrubVisuals = (pos, u) => {
+  const updateScrubVisuals = (pos) => {
     const clamped = Math.max(0, Math.min(1, pos));
     if (tcDisplay) tcDisplay.textContent = formatTimecode(clamped);
 
     clip1.classList.toggle("is-scanning", clamped >= 0.02 && clamped < 0.27);
-    clip2.classList.toggle("is-scanning", clamped >= 0.27 && clamped < 0.57);
+    clip2.classList.toggle("is-scanning", clamped >= 0.27 && clamped < 0.56);
 
     if (clamped < 0.28) {
-      frame1.style.opacity = String(Math.min(0.95, clamped * 4.5));
-      frame1.style.transform = `scale(${1.01 + clamped * 0.08})`;
+      // Clip 1: Atmospheric Canyon Sky
+      frame1.style.opacity = String(Math.min(0.96, clamped * 4.5));
+      frame1.style.transform = `scale(${1.01 + clamped * 0.06})`;
       frame2.style.opacity = "0";
+      heroMirror.style.opacity = "0";
       scrubLabel.textContent = "CLIP 01 // COLD_OPEN_SCENE";
       scrubLabel.style.opacity = "0.85";
-    } else if (clamped < 0.58) {
-      const local = (clamped - 0.28) / 0.3;
-      frame1.style.opacity = String(Math.max(0, 0.95 - local * 1.2));
-      frame2.style.opacity = String(Math.min(0.95, local * 1.4));
-      frame2.style.transform = `scale(${1.02 + local * 0.06})`;
+    } else if (clamped < 0.55) {
+      // Clip 2: End VS Nether Still
+      const local = (clamped - 0.28) / 0.27;
+      frame1.style.opacity = String(Math.max(0, 0.96 - local * 1.4));
+      frame2.style.opacity = String(Math.min(0.96, local * 1.6));
+      frame2.style.transform = `scale(${1.01 + local * 0.05})`;
+      heroMirror.style.opacity = "0";
       scrubLabel.textContent = "CLIP 02 // ESCALATION_PACE";
       scrubLabel.style.opacity = "0.85";
-    } else {
-      const local = Math.min(1, (clamped - 0.58) / 0.18);
+    } else if (clamped < 0.64) {
+      // Crossfade completely BEFORE reaching 0.685 lock target so rollback NEVER reveals Clip 2 again
+      const local = (clamped - 0.55) / 0.09;
       frame1.style.opacity = "0";
-      frame2.style.opacity = String(Math.max(0, 0.9 * (1 - local)));
-      heroMirror.style.opacity = String(local * 0.99);
-      scrubLabel.textContent = u > 0.88 ? "SEEKING HERO CUE..." : "CLIP 03 // TERRA_MASTER";
-      scrubLabel.style.opacity = String(Math.max(0, 0.75 * (1 - local)));
+      frame2.style.opacity = String(Math.max(0, 0.96 * (1 - local)));
+      heroMirror.style.opacity = String(local);
+      scrubLabel.textContent = "CLIP 03 // TERRA_MASTER";
+      scrubLabel.style.opacity = String(Math.max(0, 0.8 * (1 - local)));
+    } else {
+      // Strictly inside Hero Mirror (>= 0.64 through 0.78 overshoot and back to 0.685)
+      frame1.style.opacity = "0";
+      frame2.style.opacity = "0";
+      heroMirror.style.opacity = "1";
+      scrubLabel.style.opacity = "0";
     }
 
     const barPerTrack = 72;
@@ -465,7 +475,6 @@ function createIntroTimeline(lenis) {
   const finishIntro = () => {
     if (isFinished) return;
     isFinished = true;
-    // Reset scroll BEFORE removing is-intro-active and hiding overlay so no previous spot flashes
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -504,16 +513,21 @@ function createIntroTimeline(lenis) {
       lenis.scrollTo(0, { immediate: true });
     }
 
-    const rect = monitor.getBoundingClientRect();
-    const expandScale = Math.max(
-      window.innerWidth / Math.max(rect.width, 1),
-      window.innerHeight / Math.max(rect.height, 1)
-    );
+    // Match monitor dimensions to EXACT viewport aspect ratio so heroMirror fills 100% with ZERO gaps
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const maxW = Math.min(760, vw * 0.86);
+    const maxH = vh * 0.54;
+    const mirrorScale = Math.min(maxW / vw, maxH / vh);
+    const expandScale = 1 / mirrorScale;
+
+    monitor.style.width = `${vw * mirrorScale}px`;
+    monitor.style.height = `${vh * mirrorScale}px`;
 
     overlay.style.display = "flex";
     gsap.set(overlay, { opacity: 1 });
     gsap.set(monitor, { scale: 1, opacity: 1, borderColor: "rgba(238,242,246,0.12)" });
-    gsap.set(heroMirror, { scale: 1 / expandScale, opacity: 0 });
+    gsap.set(heroMirror, { scale: mirrorScale, opacity: 0 });
     gsap.set(timelineWrap, { y: 0, opacity: 1 });
     gsap.set(ruler, { scaleX: 0, opacity: 0 });
     gsap.set(playhead, { x: 0, opacity: 0 });
@@ -543,7 +557,7 @@ function createIntroTimeline(lenis) {
         onUpdate: () => {
           const pos = getJogWheelPosition(jog.u);
           gsap.set(playhead, { x: pos * laneW });
-          updateScrubVisuals(pos, jog.u);
+          updateScrubVisuals(pos);
         }
       })
       .add(() => {
@@ -554,7 +568,6 @@ function createIntroTimeline(lenis) {
         if (tcDisplay) tcDisplay.textContent = "00:01:22:00";
       })
       .to(monitor, { borderColor: "rgba(56, 189, 248, 0.55)", duration: 0.35 })
-      .to(heroMirror, { opacity: 1, duration: 0.45, ease: "power2.out" }, "<")
       .to(timelineWrap, { y: 50, opacity: 0, duration: 0.65, ease: "power2.in" }, "+=0.35")
       .to(
         monitor,
@@ -881,7 +894,7 @@ function openCinemaModal(item) {
 }
 
 /* ==========================================================================
-   NAVIGATION & GPU-ONLY SCROLL ANIMATIONS (ZERO BLUR LAG ON MOBILE)
+   NAVIGATION & GPU-ONLY SCROLL ANIMATIONS
    ========================================================================== */
 function closeMobileDrawer() {
   const drawer = document.getElementById("mobile-drawer");
@@ -937,7 +950,6 @@ function initNavigation(lenis) {
 }
 
 function initScrollAnimations() {
-  // Pure transform + opacity reveal (no expensive CSS filter: blur)
   document.querySelectorAll(".reveal-text").forEach((heading) => {
     gsap.from(heading, {
       scrollTrigger: {
