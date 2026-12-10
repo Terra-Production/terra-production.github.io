@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V8)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V9)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -7,9 +7,17 @@ if ("scrollRestoration" in history) {
 }
 window.scrollTo(0, 0);
 
+window.addEventListener("beforeunload", () => {
+  window.scrollTo(0, 0);
+});
+
+window.addEventListener("pageshow", () => {
+  window.scrollTo(0, 0);
+});
+
 const SITE_CONFIG = {
   email: "mrtir.media@gmail.com",
-  discordTag: "terra_production", // <- Если создашь рабочий аккаунт (например terra_production), поменяй здесь
+  discordTag: "lord_tear", // <- Если поставил terra_production, поменяй здесь
   youtubeUrl: "https://www.youtube.com/@Terra_Production",
   assets: {
     sky: "bg-sky.png",
@@ -93,7 +101,7 @@ const PORTFOLIO_REELS = [
     aspect: "2.39:1",
     status: "IN PRODUCTION",
     youtubeId: "",
-    customThumb: "", // <- Сюда можно вписать картинку превью, например "forge-preview.jpg"
+    customThumb: "",
     clickable: false,
     objective:
       "Currently in editing—curating key story moments and building momentum around an atmospheric soundtrack.",
@@ -106,47 +114,47 @@ const PORTFOLIO_REELS = [
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
   window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+
   gsap.registerPlugin(ScrollTrigger);
 
   applySiteConfig();
   initSceneAssets();
 
-  const lenis = new Lenis({
-    duration: 1.15,
-    smoothWheel: true,
-    wheelMultiplier: 0.95
-  });
-  lenis.stop();
-  lenis.scrollTo(0, { immediate: true });
+  const isMobileOrTouch =
+    window.matchMedia("(max-width: 900px)").matches ||
+    window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((time) => {
-    lenis.raf(time * 1000);
-  });
-  gsap.ticker.lagSmoothing(0);
+  // Use Lenis ONLY on Desktop mouse devices; use native 60/120fps touch scroll on mobile
+  let lenis = null;
+  if (!isMobileOrTouch) {
+    lenis = new Lenis({
+      duration: 1.15,
+      smoothWheel: true,
+      wheelMultiplier: 0.95
+    });
+    lenis.stop();
+    lenis.scrollTo(0, { immediate: true });
+
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((time) => {
+      lenis.raf(time * 1000);
+    });
+    gsap.ticker.lagSmoothing(0);
+  }
 
   renderPortfolio("all");
   initFilters();
   initCinemaModal(lenis);
   initNavigation(lenis);
-  initCustomCursor();
-  initParallaxCamera();
-  initDustParticles();
   initScrollAnimations();
 
-  const isMobileDevice =
-    window.matchMedia("(max-width: 768px)").matches ||
-    window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+  if (!isMobileOrTouch) {
+    initCustomCursor();
+    initParallaxCamera();
+    initDustParticles();
 
-  if (isMobileDevice) {
-    const overlay = document.getElementById("intro-overlay");
-    if (overlay) overlay.style.display = "none";
-    document.body.classList.remove("is-intro-active");
-    window.scrollTo(0, 0);
-    lenis.scrollTo(0, { immediate: true });
-    lenis.start();
-    ScrollTrigger.refresh();
-  } else {
     buildIntroWaveforms();
     const introController = createIntroTimeline(lenis);
     introController.play();
@@ -156,15 +164,25 @@ document.addEventListener("DOMContentLoaded", () => {
       replayBtn.addEventListener("click", () => {
         closeMobileDrawer();
         window.scrollTo(0, 0);
-        lenis.scrollTo(0, { immediate: true });
+        if (lenis) lenis.scrollTo(0, { immediate: true });
         introController.replay();
       });
     }
+  } else {
+    const overlay = document.getElementById("intro-overlay");
+    if (overlay) overlay.style.display = "none";
+    document.body.classList.remove("is-intro-active");
+    window.scrollTo(0, 0);
+    ScrollTrigger.refresh();
   }
 });
 
+window.addEventListener("load", () => {
+  window.scrollTo(0, 0);
+});
+
 /* ==========================================================================
-   SCENE ART ASSETS + AUTOMATIC WHITE-BACKGROUND STRIPPER SAFETY
+   SCENE ART ASSETS + FAST OBJECT-URL TRANSPARENCY CHECK
    ========================================================================== */
 function initSceneAssets() {
   const skyEls = document.querySelectorAll('[data-asset="sky"]');
@@ -277,8 +295,14 @@ function initSceneAssets() {
         }
 
         ctx.putImageData(imgData, 0, 0);
-        const cleanUrl = canvas.toDataURL("image/png");
-        targetEls.forEach((el) => (el.src = cleanUrl));
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const blobUrl = URL.createObjectURL(blob);
+            targetEls.forEach((el) => (el.src = blobUrl));
+          } else {
+            targetEls.forEach((el) => (el.src = src));
+          }
+        }, "image/png");
       } catch {
         targetEls.forEach((el) => (el.src = src));
       }
@@ -341,7 +365,7 @@ function formatTimecode(progressNormalized, maxSeconds = 95) {
 }
 
 /* ==========================================================================
-   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB + 1:1 HERO MIRROR
+   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB + SHARP FRAMES (DESKTOP ONLY)
    ========================================================================== */
 function buildIntroWaveforms() {
   const a1 = document.getElementById("waveform-a1");
@@ -405,25 +429,25 @@ function createIntroTimeline(lenis) {
     clip2.classList.toggle("is-scanning", clamped >= 0.27 && clamped < 0.57);
 
     if (clamped < 0.28) {
-      frame1.style.opacity = String(Math.min(0.85, clamped * 4.5));
-      frame1.style.transform = `scale(${1.05 + clamped * 0.25})`;
+      frame1.style.opacity = String(Math.min(0.95, clamped * 4.5));
+      frame1.style.transform = `scale(${1.01 + clamped * 0.08})`;
       frame2.style.opacity = "0";
       scrubLabel.textContent = "CLIP 01 // COLD_OPEN_SCENE";
-      scrubLabel.style.opacity = "0.75";
+      scrubLabel.style.opacity = "0.85";
     } else if (clamped < 0.58) {
       const local = (clamped - 0.28) / 0.3;
-      frame1.style.opacity = String(Math.max(0, 0.85 - local * 1.1));
-      frame2.style.opacity = String(Math.min(0.9, local * 1.4));
-      frame2.style.transform = `scale(${1.22 + local * 0.14})`;
+      frame1.style.opacity = String(Math.max(0, 0.95 - local * 1.2));
+      frame2.style.opacity = String(Math.min(0.95, local * 1.4));
+      frame2.style.transform = `scale(${1.02 + local * 0.06})`;
       scrubLabel.textContent = "CLIP 02 // ESCALATION_PACE";
-      scrubLabel.style.opacity = "0.75";
+      scrubLabel.style.opacity = "0.85";
     } else {
       const local = Math.min(1, (clamped - 0.58) / 0.18);
       frame1.style.opacity = "0";
-      frame2.style.opacity = String(Math.max(0, 0.85 * (1 - local)));
-      heroMirror.style.opacity = String(local * 0.98);
+      frame2.style.opacity = String(Math.max(0, 0.9 * (1 - local)));
+      heroMirror.style.opacity = String(local * 0.99);
       scrubLabel.textContent = u > 0.88 ? "SEEKING HERO CUE..." : "CLIP 03 // TERRA_MASTER";
-      scrubLabel.style.opacity = String(Math.max(0, 0.7 * (1 - local)));
+      scrubLabel.style.opacity = String(Math.max(0, 0.75 * (1 - local)));
     }
 
     const barPerTrack = 72;
@@ -441,20 +465,25 @@ function createIntroTimeline(lenis) {
   const finishIntro = () => {
     if (isFinished) return;
     isFinished = true;
-    document.body.classList.remove("is-intro-active");
-    overlay.style.display = "none";
+    // Reset scroll BEFORE removing is-intro-active and hiding overlay so no previous spot flashes
     window.scrollTo(0, 0);
-    lenis.scrollTo(0, { immediate: true });
-    lenis.start();
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    if (lenis) lenis.scrollTo(0, { immediate: true });
+    document.body.classList.remove("is-intro-active");
+    window.scrollTo(0, 0);
+    overlay.style.display = "none";
+    if (lenis) lenis.start();
     ScrollTrigger.refresh();
   };
 
   const skipIntro = () => {
     if (isFinished) return;
     if (masterTl) masterTl.kill();
+    window.scrollTo(0, 0);
     gsap.to(overlay, {
       opacity: 0,
-      duration: 0.4,
+      duration: 0.35,
       ease: "power2.out",
       onComplete: finishIntro
     });
@@ -467,10 +496,13 @@ function createIntroTimeline(lenis) {
 
   const buildAndRun = () => {
     isFinished = false;
-    document.body.classList.add("is-intro-active");
     window.scrollTo(0, 0);
-    lenis.stop();
-    lenis.scrollTo(0, { immediate: true });
+    document.documentElement.scrollTop = 0;
+    document.body.classList.add("is-intro-active");
+    if (lenis) {
+      lenis.stop();
+      lenis.scrollTo(0, { immediate: true });
+    }
 
     const rect = monitor.getBoundingClientRect();
     const expandScale = Math.max(
@@ -552,13 +584,11 @@ function createIntroTimeline(lenis) {
 }
 
 /* ==========================================================================
-   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG
+   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG (DESKTOP ONLY)
    ========================================================================== */
 function initParallaxCamera() {
   const layers = document.querySelectorAll("#parallax-stage [data-depth], #hero [data-depth]");
   if (!layers.length) return;
-
-  const isTouch = window.matchMedia("(hover: none)").matches;
 
   const controllers = Array.from(layers).map((el) => ({
     depth: parseFloat(el.getAttribute("data-depth")) || 0.1,
@@ -569,12 +599,10 @@ function initParallaxCamera() {
   let mouseX = 0;
   let mouseY = 0;
 
-  if (!isTouch) {
-    window.addEventListener("mousemove", (e) => {
-      mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-      mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-    });
-  }
+  window.addEventListener("mousemove", (e) => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
 
   gsap.ticker.add((time) => {
     const driftX = Math.sin(time * 0.4) * 0.25;
@@ -591,7 +619,7 @@ function initParallaxCamera() {
 }
 
 /* ==========================================================================
-   CANVAS ATMOSPHERIC DUST & ASH MOTES
+   CANVAS ATMOSPHERIC DUST & ASH MOTES (DESKTOP ONLY)
    ========================================================================== */
 function initDustParticles() {
   const canvas = document.getElementById("dust-canvas");
@@ -601,7 +629,7 @@ function initDustParticles() {
   let width = 0;
   let height = 0;
   let particles = [];
-  const particleCount = window.innerWidth < 768 ? 50 : 100;
+  const particleCount = 90;
 
   const resize = () => {
     width = canvas.width = canvas.offsetWidth;
@@ -756,8 +784,8 @@ function renderPortfolio(filter = "all") {
 
   gsap.fromTo(
     grid.children,
-    { opacity: 0, y: 24 },
-    { opacity: 1, y: 0, duration: 0.6, stagger: 0.08, ease: "power3.out" }
+    { opacity: 0, y: 20 },
+    { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" }
   );
 
   bindCursorHoverTargets();
@@ -853,7 +881,7 @@ function openCinemaModal(item) {
 }
 
 /* ==========================================================================
-   NAVIGATION & SCROLL ANIMATIONS
+   NAVIGATION & GPU-ONLY SCROLL ANIMATIONS (ZERO BLUR LAG ON MOBILE)
    ========================================================================== */
 function closeMobileDrawer() {
   const drawer = document.getElementById("mobile-drawer");
@@ -870,13 +898,17 @@ function initNavigation(lenis) {
   const drawer = document.getElementById("mobile-drawer");
   const toggle = document.getElementById("mobile-menu-toggle");
 
-  window.addEventListener("scroll", () => {
-    if (window.scrollY > 40) {
-      header.classList.add("is-scrolled");
-    } else {
-      header.classList.remove("is-scrolled");
-    }
-  });
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (window.scrollY > 40) {
+        header.classList.add("is-scrolled");
+      } else {
+        header.classList.remove("is-scrolled");
+      }
+    },
+    { passive: true }
+  );
 
   if (toggle && drawer) {
     toggle.addEventListener("click", () => {
@@ -894,24 +926,28 @@ function initNavigation(lenis) {
       if (targetEl) {
         e.preventDefault();
         closeMobileDrawer();
-        lenis.scrollTo(targetEl, { offset: -20 });
+        if (lenis) {
+          lenis.scrollTo(targetEl, { offset: -20 });
+        } else {
+          targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
     });
   });
 }
 
 function initScrollAnimations() {
+  // Pure transform + opacity reveal (no expensive CSS filter: blur)
   document.querySelectorAll(".reveal-text").forEach((heading) => {
     gsap.from(heading, {
       scrollTrigger: {
         trigger: heading,
-        start: "top 86%",
+        start: "top 88%",
         once: true
       },
-      y: 28,
+      y: 24,
       opacity: 0,
-      filter: "blur(6px)",
-      duration: 0.85,
+      duration: 0.7,
       ease: "power3.out"
     });
   });
@@ -924,7 +960,7 @@ function initScrollAnimations() {
   if (anatomyWrap && fill && head) {
     ScrollTrigger.create({
       trigger: anatomyWrap,
-      start: "top 72%",
+      start: "top 75%",
       end: "bottom 55%",
       scrub: true,
       onUpdate: (self) => {
@@ -947,19 +983,19 @@ function initScrollAnimations() {
   gsap.from(".service-row", {
     scrollTrigger: {
       trigger: ".services-list",
-      start: "top 82%",
+      start: "top 85%",
       once: true
     },
-    y: 24,
+    y: 20,
     opacity: 0,
-    stagger: 0.12,
-    duration: 0.75,
+    stagger: 0.1,
+    duration: 0.65,
     ease: "power3.out"
   });
 }
 
 /* ==========================================================================
-   CUSTOM PRECISION TRIANGLE CURSOR
+   CUSTOM PRECISION TRIANGLE CURSOR (DESKTOP ONLY)
    ========================================================================== */
 function initCustomCursor() {
   const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
