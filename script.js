@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V10)
+   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V12 OPTIMIZED)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -109,6 +109,9 @@ const PORTFOLIO_REELS = [
   }
 ];
 
+// Shared Hero visibility flag so desktop parallax & dust pause when scrolled past hero
+let isHeroInView = true;
+
 /* ==========================================================================
    INITIALIZATION
    ========================================================================== */
@@ -141,6 +144,8 @@ document.addEventListener("DOMContentLoaded", () => {
       lenis.raf(time * 1000);
     });
     gsap.ticker.lagSmoothing(0);
+  } else {
+    lockMobileHeroStage();
   }
 
   renderPortfolio("all");
@@ -150,7 +155,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initScrollAnimations();
 
   if (!isMobileOrTouch) {
-    initCustomCursor();
+    initHeroVisibilityWatcher();
     initParallaxCamera();
     initDustParticles();
 
@@ -179,6 +184,51 @@ document.addEventListener("DOMContentLoaded", () => {
 window.addEventListener("load", () => {
   window.scrollTo(0, 0);
 });
+
+/* ==========================================================================
+   MOBILE STATIC STAGE PIXEL-LOCK (IMMUNE TO URL BAR COLLAPSE/EXPAND)
+   ========================================================================== */
+function lockMobileHeroStage() {
+  const stage = document.getElementById("parallax-stage");
+  const hero = document.getElementById("hero");
+  if (!stage || !hero) return;
+
+  let lastWidth = window.innerWidth;
+
+  const applyLock = () => {
+    const heroHeight = hero.offsetHeight || window.innerHeight;
+    stage.style.height = `${heroHeight}px`;
+    hero.style.minHeight = `${heroHeight}px`;
+  };
+
+  applyLock();
+
+  // Re-measure ONLY if screen width changes (e.g. device orientation flip), NEVER on URL-bar height shifts
+  window.addEventListener("resize", () => {
+    if (window.innerWidth !== lastWidth) {
+      lastWidth = window.innerWidth;
+      hero.style.minHeight = "";
+      applyLock();
+    }
+  });
+}
+
+/* ==========================================================================
+   HERO VISIBILITY WATCHER (PAUSES PARALLAX & DUST BELOW HERO ON PC)
+   ========================================================================== */
+function initHeroVisibilityWatcher() {
+  const hero = document.getElementById("hero");
+  if (!hero) return;
+
+  ScrollTrigger.create({
+    trigger: hero,
+    start: "top top",
+    end: "bottom top",
+    onEnter: () => { isHeroInView = true; },
+    onEnterBack: () => { isHeroInView = true; },
+    onLeave: () => { isHeroInView = false; }
+  });
+}
 
 /* ==========================================================================
    SCENE ART ASSETS
@@ -364,7 +414,7 @@ function formatTimecode(progressNormalized, maxSeconds = 95) {
 }
 
 /* ==========================================================================
-   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB + EXACT 1:1 VIEWPORT ASPECT MATCH
+   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB (DESKTOP ONLY)
    ========================================================================== */
 function buildIntroWaveforms() {
   const a1 = document.getElementById("waveform-a1");
@@ -428,7 +478,6 @@ function createIntroTimeline(lenis) {
     clip2.classList.toggle("is-scanning", clamped >= 0.27 && clamped < 0.56);
 
     if (clamped < 0.28) {
-      // Clip 1: Atmospheric Canyon Sky
       frame1.style.opacity = String(Math.min(0.96, clamped * 4.5));
       frame1.style.transform = `scale(${1.01 + clamped * 0.06})`;
       frame2.style.opacity = "0";
@@ -436,7 +485,6 @@ function createIntroTimeline(lenis) {
       scrubLabel.textContent = "CLIP 01 // COLD_OPEN_SCENE";
       scrubLabel.style.opacity = "0.85";
     } else if (clamped < 0.55) {
-      // Clip 2: End VS Nether Still
       const local = (clamped - 0.28) / 0.27;
       frame1.style.opacity = String(Math.max(0, 0.96 - local * 1.4));
       frame2.style.opacity = String(Math.min(0.96, local * 1.6));
@@ -445,7 +493,6 @@ function createIntroTimeline(lenis) {
       scrubLabel.textContent = "CLIP 02 // ESCALATION_PACE";
       scrubLabel.style.opacity = "0.85";
     } else if (clamped < 0.64) {
-      // Crossfade completely BEFORE reaching 0.685 lock target so rollback NEVER reveals Clip 2 again
       const local = (clamped - 0.55) / 0.09;
       frame1.style.opacity = "0";
       frame2.style.opacity = String(Math.max(0, 0.96 * (1 - local)));
@@ -453,7 +500,6 @@ function createIntroTimeline(lenis) {
       scrubLabel.textContent = "CLIP 03 // TERRA_MASTER";
       scrubLabel.style.opacity = String(Math.max(0, 0.8 * (1 - local)));
     } else {
-      // Strictly inside Hero Mirror (>= 0.64 through 0.78 overshoot and back to 0.685)
       frame1.style.opacity = "0";
       frame2.style.opacity = "0";
       heroMirror.style.opacity = "1";
@@ -513,7 +559,6 @@ function createIntroTimeline(lenis) {
       lenis.scrollTo(0, { immediate: true });
     }
 
-    // Match monitor dimensions to EXACT viewport aspect ratio so heroMirror fills 100% with ZERO gaps
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const maxW = Math.min(760, vw * 0.86);
@@ -597,7 +642,7 @@ function createIntroTimeline(lenis) {
 }
 
 /* ==========================================================================
-   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG (DESKTOP ONLY)
+   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG (PAUSES WHEN HERO IS OFF-SCREEN)
    ========================================================================== */
 function initParallaxCamera() {
   const layers = document.querySelectorAll("#parallax-stage [data-depth], #hero [data-depth]");
@@ -613,11 +658,13 @@ function initParallaxCamera() {
   let mouseY = 0;
 
   window.addEventListener("mousemove", (e) => {
+    if (!isHeroInView) return;
     mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
     mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
-  });
+  }, { passive: true });
 
   gsap.ticker.add((time) => {
+    if (!isHeroInView) return;
     const driftX = Math.sin(time * 0.4) * 0.25;
     const driftY = Math.cos(time * 0.28) * 0.16;
 
@@ -632,7 +679,7 @@ function initParallaxCamera() {
 }
 
 /* ==========================================================================
-   CANVAS ATMOSPHERIC DUST & ASH MOTES (DESKTOP ONLY)
+   CANVAS ATMOSPHERIC DUST & ASH MOTES (PAUSES WHEN HERO IS OFF-SCREEN)
    ========================================================================== */
 function initDustParticles() {
   const canvas = document.getElementById("dust-canvas");
@@ -642,7 +689,7 @@ function initDustParticles() {
   let width = 0;
   let height = 0;
   let particles = [];
-  const particleCount = 90;
+  const particleCount = 85;
 
   const resize = () => {
     width = canvas.width = canvas.offsetWidth;
@@ -666,26 +713,28 @@ function initDustParticles() {
   };
 
   const render = () => {
-    ctx.clearRect(0, 0, width, height);
+    if (isHeroInView) {
+      ctx.clearRect(0, 0, width, height);
 
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
-      p.x += p.vx;
-      p.y += p.vy;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
 
-      if (p.y < -12) {
-        p.y = height + 12;
-        p.x = Math.random() * width;
+        if (p.y < -12) {
+          p.y = height + 12;
+          p.x = Math.random() * width;
+        }
+        if (p.x < -12) p.x = width + 12;
+        if (p.x > width + 12) p.x = -12;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.isCyan
+          ? `rgba(120, 198, 240, ${p.alpha})`
+          : `rgba(215, 224, 234, ${p.alpha * 0.8})`;
+        ctx.fill();
       }
-      if (p.x < -12) p.x = width + 12;
-      if (p.x > width + 12) p.x = -12;
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fillStyle = p.isCyan
-        ? `rgba(120, 198, 240, ${p.alpha})`
-        : `rgba(215, 224, 234, ${p.alpha * 0.8})`;
-      ctx.fill();
     }
 
     requestAnimationFrame(render);
@@ -727,14 +776,14 @@ function renderPortfolio(filter = "all") {
 
     let mediaHtml = "";
     if (hasCustomThumb) {
-      mediaHtml = `<img class="reel-thumb" src="${item.customThumb}" alt="${item.title}" loading="lazy" />`;
+      mediaHtml = `<img class="reel-thumb" src="${item.customThumb}" alt="${item.title}" decoding="async" />`;
     } else if (hasVideo) {
       mediaHtml = `<img
            class="reel-thumb"
            src="https://img.youtube.com/vi/${item.youtubeId}/maxresdefault.jpg"
            onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg';"
            alt="${item.title}"
-           loading="lazy"
+           decoding="async"
          />`;
     } else {
       mediaHtml = `<div class="reel-poster-fallback">
@@ -800,8 +849,6 @@ function renderPortfolio(filter = "all") {
     { opacity: 0, y: 20 },
     { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: "power3.out" }
   );
-
-  bindCursorHoverTargets();
 }
 
 function initFilters() {
@@ -1003,48 +1050,5 @@ function initScrollAnimations() {
     stagger: 0.1,
     duration: 0.65,
     ease: "power3.out"
-  });
-}
-
-/* ==========================================================================
-   CUSTOM PRECISION TRIANGLE CURSOR (DESKTOP ONLY)
-   ========================================================================== */
-function initCustomCursor() {
-  const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const cursor = document.getElementById("cinema-cursor");
-  if (!isFinePointer || !cursor) return;
-
-  document.body.classList.add("has-custom-cursor");
-
-  window.addEventListener("mousemove", (e) => {
-    cursor.style.opacity = "1";
-    cursor.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-  });
-
-  document.addEventListener("mouseleave", () => {
-    cursor.style.opacity = "0";
-  });
-
-  bindCursorHoverTargets();
-}
-
-function bindCursorHoverTargets() {
-  const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  const cursor = document.getElementById("cinema-cursor");
-  if (!isFinePointer || !cursor) return;
-
-  const targets = document.querySelectorAll("a, button, .reel-card.is-clickable");
-
-  targets.forEach((el) => {
-    if (el.dataset.cursorBound) return;
-    el.dataset.cursorBound = "true";
-
-    el.addEventListener("mouseenter", () => {
-      cursor.classList.add("is-hovering");
-    });
-
-    el.addEventListener("mouseleave", () => {
-      cursor.classList.remove("is-hovering");
-    });
   });
 }
