@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — OBSIDIAN CITADEL / DUNE SCALE (V7)
+   TERRA PRODUCTION — OBSIDIAN CITADEL / DUNE SCALE (V9 — MOBILE OPTIMIZED)
    ========================================================================== */
 
 :root {
@@ -121,7 +121,7 @@ img {
 }
 
 /* ==========================================================================
-   35MM FILM GRAIN & OPTICAL VIGNETTE
+   35MM FILM GRAIN (DESKTOP ONLY) & OPTICAL VIGNETTE
    ========================================================================== */
 .film-grain {
   position: fixed;
@@ -130,7 +130,7 @@ img {
   height: 200%;
   pointer-events: none;
   z-index: 900;
-  opacity: 0.036;
+  opacity: 0.032;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
   animation: grainShift 0.5s steps(4) infinite;
 }
@@ -232,7 +232,7 @@ img {
   height: 100%;
   object-fit: cover;
   object-position: center 45%;
-  filter: brightness(0.46) contrast(1.16) saturate(0.75);
+  filter: brightness(0.48) contrast(1.15) saturate(0.75);
 }
 
 .layer-fog {
@@ -283,7 +283,7 @@ img {
   width: clamp(380px, 46vw, 760px);
   height: auto;
   object-fit: contain;
-  filter: brightness(0.68) contrast(1.15) saturate(0.82);
+  filter: brightness(0.7) contrast(1.15) saturate(0.82);
   -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
 }
@@ -301,7 +301,7 @@ img {
   bottom: -2%;
   width: 100%;
   height: auto;
-  min-height: 45%;
+  min-height: 40%;
   object-fit: cover;
   object-position: bottom center;
   filter: brightness(0.45) contrast(1.18) blur(1px);
@@ -317,17 +317,8 @@ img {
     linear-gradient(180deg, rgba(3, 5, 8, 0.65) 0%, rgba(3, 5, 8, 0.15) 45%, rgba(3, 5, 8, 0.72) 100%);
 }
 
-@media (max-width: 768px) {
-  .stage-img-citadel {
-    right: 50%;
-    transform: translateX(50%);
-    width: 92vw;
-    bottom: 2%;
-  }
-}
-
 /* ==========================================================================
-   INTRO OVERLAY: "THE TIMELINE SCRUB"
+   INTRO OVERLAY: "THE TIMELINE SCRUB" (SHARP FRAMES, NO BLUR)
    ========================================================================== */
 .intro-overlay {
   position: fixed;
@@ -409,27 +400,27 @@ img {
   overflow: hidden;
 }
 
+/* Razor-sharp frames inside intro monitor (removed blur) */
 .intro-footage-frame {
   position: absolute;
-  inset: -4%;
+  inset: 0;
   background-size: cover;
   background-position: center;
-  filter: grayscale(0.45) contrast(1.22) brightness(0.42) blur(1px);
+  filter: contrast(1.12) brightness(0.64) saturate(0.85);
   opacity: 0;
-  transform: scale(1.06);
+  transform: scale(1.01);
   will-change: opacity, transform;
 }
 
-.intro-footage-zoom {
-  background-position: 60% 42%;
-  transform: scale(1.26);
-  filter: grayscale(0.35) contrast(1.25) brightness(0.42) blur(1.2px);
+.intro-footage-frame-2 {
+  background-position: center center;
+  filter: contrast(1.14) brightness(0.68) saturate(0.92);
 }
 
 .intro-footage-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(3, 5, 8, 0.25) 0%, rgba(3, 5, 8, 0.9) 85%);
+  background: radial-gradient(circle at 50% 50%, transparent 35%, rgba(3, 5, 8, 0.8) 100%);
   z-index: 2;
 }
 
@@ -439,7 +430,7 @@ img {
   left: 28px;
   z-index: 4;
   font-size: 0.64rem;
-  color: rgba(238, 242, 246, 0.65);
+  color: rgba(238, 242, 246, 0.8);
   opacity: 0;
 }
 
@@ -645,13 +636,19 @@ img {
   justify-content: space-between;
   padding: 1.25rem clamp(1.25rem, 4vw, 3.5rem);
   border-bottom: 1px solid transparent;
-  transition: background-color 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .site-header.is-scrolled {
-  background: rgba(3, 5, 8, 0.85);
+  background: rgba(3, 5, 8, 0.92);
   border-bottom-color: var(--border-hairline);
-  backdrop-filter: blur(12px);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-header.is-scrolled {
+    background: rgba(3, 5, 8, 0.84);
+    backdrop-filter: blur(12px);
+  }
 }
 
 .brand-lockup {
@@ -756,7 +753,7 @@ img {
   padding: 6.5rem 1.5rem 2.5rem;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s var(--ease-cinema);
+  transition: opacity 0.3s ease;
 }
 
 .mobile-drawer.is-open {
@@ -901,8 +898,7 @@ img {
 .btn-ghost {
   border: 1px solid var(--border-strong);
   color: var(--text-primary);
-  background: rgba(3, 5, 8, 0.62);
-  backdrop-filter: blur(6px);
+  background: rgba(3, 5, 8, 0.72);
 }
 
 .btn-ghost:hover {
@@ -949,7 +945,7 @@ img {
 .section-block {
   position: relative;
   padding: clamp(5rem, 10vw, 8.5rem) 0;
-  background: linear-gradient(180deg, rgba(3, 5, 8, 0.72) 0%, rgba(3, 5, 8, 0.92) 18%, rgba(3, 5, 8, 0.96) 100%);
+  background: linear-gradient(180deg, rgba(3, 5, 8, 0.78) 0%, rgba(3, 5, 8, 0.94) 18%, rgba(3, 5, 8, 0.98) 100%);
   border-top: 1px solid var(--border-hairline);
 }
 
@@ -984,7 +980,7 @@ img {
 }
 
 /* ==========================================================================
-   SELECTED REELS (1 FEATURED + 4 SMALLER GRID CARDS)
+   SELECTED REELS
    ========================================================================== */
 .category-filters {
   display: flex;
@@ -1165,8 +1161,7 @@ img {
   gap: 0.55rem;
   padding: 0.65rem 1.2rem;
   border: 1px solid rgba(238, 242, 246, 0.38);
-  background: rgba(3, 5, 8, 0.75);
-  backdrop-filter: blur(6px);
+  background: rgba(3, 5, 8, 0.82);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   letter-spacing: 0.16em;
@@ -1388,7 +1383,7 @@ img {
    END CREDITS / FOOTER
    ========================================================================== */
 .contact-footer {
-  background: rgba(2, 3, 6, 0.95);
+  background: rgba(2, 3, 6, 0.96);
   padding-bottom: 2.5rem;
 }
 
@@ -1481,7 +1476,7 @@ img {
 }
 
 /* ==========================================================================
-   CINEMA MODAL PLAYER — WIDESCREEN SPLIT LAYOUT
+   CINEMA MODAL PLAYER
    ========================================================================== */
 .cinema-modal {
   position: fixed;
@@ -1493,7 +1488,7 @@ img {
   padding: clamp(0.75rem, 2vw, 2rem);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s var(--ease-cinema);
+  transition: opacity 0.3s var(--ease-cinema);
 }
 
 .cinema-modal.is-open {
@@ -1504,8 +1499,7 @@ img {
 .cinema-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(2, 4, 7, 0.94);
-  backdrop-filter: blur(14px);
+  background: rgba(2, 4, 7, 0.96);
 }
 
 .cinema-modal-shell {
@@ -1518,7 +1512,7 @@ img {
   border: 1px solid var(--border-hairline);
   background: var(--bg-void);
   transform: translateY(16px) scale(0.985);
-  transition: transform 0.4s var(--ease-cinema);
+  transition: transform 0.35s var(--ease-cinema);
   display: flex;
   flex-direction: column;
 }
@@ -1680,7 +1674,7 @@ img {
 }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS & MOBILE INTRO DISABLE
+   RESPONSIVE BREAKPOINTS & MOBILE PERFORMANCE / CITADEL VISIBILITY FIX
    ========================================================================== */
 @media (max-width: 1024px) {
   .main-nav,
@@ -1742,6 +1736,55 @@ img {
   }
 }
 
+@media (max-width: 900px), (hover: none) and (pointer: coarse) {
+  /* Kill CPU-heavy effects on phones for 60/120 FPS native scrolling */
+  .film-grain,
+  .fog-band,
+  .dust-canvas,
+  .intro-overlay,
+  #mobile-replay-btn {
+    display: none !important;
+    animation: none !important;
+  }
+
+  .parallax-stage {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .stage-img-sky {
+    filter: brightness(0.55) contrast(1.12);
+  }
+
+  /* Bring the Obsidian Citadel clearly into view on mobile screens */
+  .stage-img-citadel {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 138vw;
+    max-width: none;
+    bottom: 10vh;
+    filter: brightness(0.84) contrast(1.12);
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+  }
+
+  /* Keep foreground rocks low at the very bottom so they frame rather than hide the castle */
+  .stage-img-foreground {
+    min-height: 0;
+    height: 24vh;
+    bottom: -1%;
+    filter: brightness(0.52) contrast(1.15);
+  }
+
+  .stage-scrim {
+    background:
+      radial-gradient(circle at 50% 35%, rgba(3, 5, 8, 0.25) 0%, rgba(3, 5, 8, 0.62) 85%),
+      linear-gradient(180deg, rgba(3, 5, 8, 0.58) 0%, rgba(3, 5, 8, 0.1) 52%, rgba(3, 5, 8, 0.65) 100%);
+  }
+}
+
 @media (max-width: 768px) {
   .reel-card,
   .reel-card.is-featured {
@@ -1757,6 +1800,15 @@ img {
     align-items: flex-start;
   }
 
+  .hero-section {
+    justify-content: flex-start;
+    padding-top: 22vh;
+  }
+
+  .hero-inner {
+    margin: 0;
+  }
+
   .hero-bottom-bar {
     justify-content: center;
   }
@@ -1764,13 +1816,5 @@ img {
   .hero-bottom-bar > :first-child,
   .hero-bottom-bar > :last-child {
     display: none;
-  }
-}
-
-/* Disable Intro completely on mobile & touchscreens */
-@media (max-width: 768px), (hover: none) and (pointer: coarse) {
-  .intro-overlay,
-  #mobile-replay-btn {
-    display: none !important;
   }
 }
