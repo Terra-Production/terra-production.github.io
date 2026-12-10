@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — OBSIDIAN CITADEL / DUNE SCALE (V9 — MOBILE OPTIMIZED)
+   TERRA PRODUCTION — OBSIDIAN CITADEL / DUNE SCALE (V10)
    ========================================================================== */
 
 :root {
@@ -318,7 +318,7 @@ img {
 }
 
 /* ==========================================================================
-   INTRO OVERLAY: "THE TIMELINE SCRUB" (SHARP FRAMES, NO BLUR)
+   INTRO OVERLAY: "THE TIMELINE SCRUB"
    ========================================================================== */
 .intro-overlay {
   position: fixed;
@@ -360,15 +360,15 @@ img {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 0;
+  padding: 0.75rem 0;
   position: relative;
 }
 
 .intro-monitor {
   position: relative;
-  width: min(760px, 88vw);
-  aspect-ratio: 16 / 9;
-  background: #04070c;
+  width: min(760px, 86vw);
+  height: min(440px, 54vh);
+  background: #030508;
   border: 1px solid var(--border-hairline);
   overflow: hidden;
   display: flex;
@@ -400,7 +400,6 @@ img {
   overflow: hidden;
 }
 
-/* Razor-sharp frames inside intro monitor (removed blur) */
 .intro-footage-frame {
   position: absolute;
   inset: 0;
@@ -446,6 +445,7 @@ img {
   justify-content: center;
   text-align: center;
   padding: 6.5rem clamp(1.25rem, 4vw, 3.5rem) 4.5rem;
+  background: #030508;
   opacity: 0;
   pointer-events: none;
   overflow: hidden;
@@ -1737,7 +1737,6 @@ img {
 }
 
 @media (max-width: 900px), (hover: none) and (pointer: coarse) {
-  /* Kill CPU-heavy effects on phones for 60/120 FPS native scrolling */
   .film-grain,
   .fog-band,
   .dust-canvas,
@@ -1757,7 +1756,6 @@ img {
     filter: brightness(0.55) contrast(1.12);
   }
 
-  /* Bring the Obsidian Citadel clearly into view on mobile screens */
   .stage-img-citadel {
     left: 50%;
     right: auto;
@@ -1770,7 +1768,6 @@ img {
     mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
   }
 
-  /* Keep foreground rocks low at the very bottom so they frame rather than hide the castle */
   .stage-img-foreground {
     min-height: 0;
     height: 24vh;
