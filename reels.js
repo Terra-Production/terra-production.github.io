@@ -79,9 +79,26 @@ window.PORTFOLIO_REELS = [
       "Condensed multiple Unstable SMP arc videos into a single high-stakes trailer—moving from world-building across three dimensions into a sudden ambush, blackout pause, and full-scale war.",
     craft: ["Multi-Video Cutdown", "Music & Pacing", "Dialogue Selection", "Dramatic Timing"]
   },
+   {
+    id: "rise-of-null",
+    size: "small",
+    categories: ["smp"],
+    title: "Unstable SMP: The RISE OF NULL (Spoke POV)",
+    genre: "CINEMATIC TEASER / LORE",
+    duration: "01:22",
+    aspect: "16:9",
+    status: "RELEASED",
+    youtube: "https://youtu.be/DUpmCjnaeJo",
+    customThumb: "",
+    clickable: true,
+    hidden: false,
+    objective:
+      "Built around escalating confrontation and mystery across the Purgatory and End Civilization arcs—pairing sharp character lines with heavy music hits and impactful title breaks.",
+    craft: ["Arc Condensation", "Tension Pacing", "Beat-Hit Timing", "Narrative Teaser"]
+  },
   {
     id: "the-forge",
-    size: "medium",
+    size: "small",
     categories: ["smp"],
     title: "Unstable SMP: The Forge | Wemmbu Trailer",
     genre: "DARK FANTASY / UNDERWORLD ARC",
@@ -97,21 +114,21 @@ window.PORTFOLIO_REELS = [
     craft: ["Single-Episode Cut", "Atmosphere & Tension", "Dialogue Selection", "Music & Pacing"]
   },
   {
-    id: "rise-of-null",
-    size: "medium",
+    id: "clownpierce",
+    size: "small",
     categories: ["smp"],
-    title: "Unstable SMP: The RISE OF NULL (Spoke POV)",
-    genre: "CINEMATIC TEASER / LORE",
-    duration: "01:22",
+    title: "Unstable SMP: The Rise of ClownPierce",
+    genre: "CHARACTER ARC / LORE TRAILER",
+    duration: "00:00",
     aspect: "16:9",
-    status: "RELEASED",
-    youtube: "https://youtu.be/DUpmCjnaeJo",
+    status: "IN PRODUCTION",
+    youtube: "",
     customThumb: "",
-    clickable: true,
+    clickable: false,
     hidden: false,
     objective:
-      "Built around escalating confrontation and mystery across the Purgatory and End Civilization arcs—pairing sharp character lines with heavy music hits and impactful title breaks.",
-    craft: ["Arc Condensation", "Tension Pacing", "Beat-Hit Timing", "Narrative Teaser"]
+      "A dark character-driven narrative tracing ClownPierce’s ascent across the Unstable SMP—tracking his ruthless evolution from an operative for hire to the sovereign of the Nether and conqueror of the Overworld.",
+    craft: ["Character Arc", "Narrative Condensation", "Pacing & Escalation", "Music-Driven Edit"]
   }
    
 ];
