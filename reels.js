@@ -95,5 +95,5 @@ window.PORTFOLIO_REELS = [
     objective:
       "Built around escalating confrontation and mystery across the Purgatory and End Civilization arcs—pairing sharp character lines with heavy music hits and impactful title breaks.",
     craft: ["Arc Condensation", "Tension Pacing", "Beat-Hit Timing", "Narrative Teaser"]
-  },
+  }
 ];
