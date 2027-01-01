@@ -123,7 +123,7 @@ window.PORTFOLIO_REELS = [
     aspect: "16:9",
     status: "IN PRODUCTION",
     youtube: "",
-    customThumb: "",
+    customThumb: "ClownPierce - Thubnail.png",
     clickable: false,
     hidden: false,
     objective:
