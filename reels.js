@@ -66,7 +66,7 @@ window.PORTFOLIO_REELS = [
     id: "the-forge",
     size: "medium",
     categories: ["smp"],
-    title: "The Forge: Beyond the Nether | Wemmbu Movie",
+    title: "Unstable SMP: The Forge | Wemmbu Trailer",
     genre: "DARK FANTASY / UNDERWORLD ARC",
     duration: "01:16",
     aspect: "2.39:1",
