@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — SITE CONFIGURATION & CINEMATIC ENGINE (V12 OPTIMIZED)
+   TERRA PRODUCTION — MAIN ENGINE (V13)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -15,7 +15,7 @@ window.addEventListener("pageshow", () => {
   window.scrollTo(0, 0);
 });
 
-const SITE_CONFIG = {
+const SITE_CONFIG = window.SITE_CONFIG || {
   email: "mrtir.media@gmail.com",
   discordTag: "terra_production",
   youtubeUrl: "https://www.youtube.com/@Terra_Production",
@@ -26,91 +26,45 @@ const SITE_CONFIG = {
   }
 };
 
-const PORTFOLIO_REELS = [
-  {
-    id: "end-vs-nether",
-    featured: true,
-    categories: ["smp"],
-    title: "If End VS Nether Was a Movie | Unstable SMP",
-    genre: "ACTION / FACTION WAR",
-    duration: "01:35",
-    aspect: "2.39:1",
-    status: "RELEASED",
-    youtubeId: "A9oA2TuVNFM",
-    customThumb: "",
-    clickable: true,
-    objective:
-      "Condensed multiple Unstable SMP arc videos into a single high-stakes trailer—moving from world-building across three dimensions into a sudden ambush, blackout pause, and full-scale war.",
-    craft: ["Multi-Video Cutdown", "Music & Pacing", "Dialogue Selection", "Dramatic Timing"]
-  },
-  {
-    id: "stellaris",
-    featured: false,
-    categories: ["game"],
-    title: "Stellaris // Rise & Fall (Concept Trailer)",
-    genre: "SCI-FI / GRAND STRATEGY",
-    duration: "01:56",
-    aspect: "2.39:1",
-    status: "RELEASED",
-    youtubeId: "dz25MnTa6zg",
-    customThumb: "",
-    clickable: true,
-    objective:
-      "Re-edited footage from multiple Stellaris expansion trailers into one unified sci-fi narrative—weaving voiceovers and sweeping orchestral momentum from utopia and hubris into galactic collapse.",
-    craft: ["Trailer Mashup", "Score-Driven Pacing", "VO Weaving", "Sci-Fi Concept Cut"]
-  },
-  {
-    id: "rise-of-null",
-    featured: false,
-    categories: ["smp"],
-    title: "Unstable SMP: The RISE OF NULL (Spoke POV)",
-    genre: "CINEMATIC TEASER / LORE",
-    duration: "01:22",
-    aspect: "16:9",
-    status: "RELEASED",
-    youtubeId: "DUpmCjnaeJo",
-    customThumb: "",
-    clickable: true,
-    objective:
-      "Built around escalating confrontation and mystery across the Purgatory and End Civilization arcs—pairing sharp character lines with heavy music hits and impactful title breaks.",
-    craft: ["Arc Condensation", "Tension Pacing", "Beat-Hit Timing", "Narrative Teaser"]
-  },
-  {
-    id: "leviathan",
-    featured: false,
-    categories: ["game"],
-    title: "The Hunt for the Leviathan",
-    genre: "MYSTERY / INVESTIGATION",
-    duration: "01:07",
-    aspect: "16:9",
-    status: "RELEASED",
-    youtubeId: "dGcCPAS2ehc",
-    customThumb: "",
-    clickable: true,
-    objective:
-      "Cut from a single long-form video into a tense mystery investigation trailer—combining a Reddit lore hook, skeptical dialogue, submarine sabotage, and deep-ocean suspense.",
-    craft: ["Single-Video Cut", "Mystery Pacing", "Suspense Timing", "Audio Atmosphere"]
-  },
-  {
-    id: "the-forge",
-    featured: false,
-    categories: ["smp", "production"],
-    title: "If The Forge Was a Movie | Wemmbu",
-    genre: "MYSTIC / STORY ARC",
-    duration: "TBA",
-    aspect: "2.39:1",
-    status: "IN PRODUCTION",
-    youtubeId: "",
-    customThumb: "",
-    clickable: false,
-    objective:
-      "Currently in editing—curating key story moments and building momentum around an atmospheric soundtrack.",
-    craft: ["In Production", "Footage Mining", "Music Curation"]
-  }
-];
+const PORTFOLIO_REELS = window.PORTFOLIO_REELS || [];
 
-// Shared Hero visibility flag so desktop parallax & dust pause when scrolled past hero
 let isHeroInView = true;
+
+/* ==========================================================================
+   SMART YOUTUBE URL / ID EXTRACTOR
+   ========================================================================== */
+function extractYouTubeId(input) {
+  if (!input || typeof input !== "string") return "";
+  const trimmed = input.trim();
+  if (!trimmed) return "";
+
+  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+    return trimmed;
+  }
+
+  try {
+    const url = new URL(trimmed);
+    if (url.hostname.includes("youtu.be")) {
+      const id = url.pathname.replace("/", "").slice(0, 11);
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
+    }
+    if (url.searchParams.has("v")) {
+      const id = url.searchParams.get("v").slice(0, 11);
+      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : "";
+    }
+    const pathMatch = url.pathname.match(/\/(?:shorts|embed|live|v)\/([a-zA-Z0-9_-]{11})/);
+    if (pathMatch && pathMatch[1]) {
+      return pathMatch[1];
+    }
+  } catch {
+    const regexMatch = trimmed.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([a-zA-Z0-9_-]{11})/);
+    if (regexMatch && regexMatch[1]) {
+      return regexMatch[1];
+    }
+  }
+
+  return "";
+}
 
 /* ==========================================================================
    INITIALIZATION
@@ -186,7 +140,7 @@ window.addEventListener("load", () => {
 });
 
 /* ==========================================================================
-   MOBILE STATIC STAGE PIXEL-LOCK (IMMUNE TO URL BAR COLLAPSE/EXPAND)
+   MOBILE STATIC STAGE PIXEL-LOCK
    ========================================================================== */
 function lockMobileHeroStage() {
   const stage = document.getElementById("parallax-stage");
@@ -203,7 +157,6 @@ function lockMobileHeroStage() {
 
   applyLock();
 
-  // Re-measure ONLY if screen width changes (e.g. device orientation flip), NEVER on URL-bar height shifts
   window.addEventListener("resize", () => {
     if (window.innerWidth !== lastWidth) {
       lastWidth = window.innerWidth;
@@ -214,7 +167,7 @@ function lockMobileHeroStage() {
 }
 
 /* ==========================================================================
-   HERO VISIBILITY WATCHER (PAUSES PARALLAX & DUST BELOW HERO ON PC)
+   HERO VISIBILITY WATCHER
    ========================================================================== */
 function initHeroVisibilityWatcher() {
   const hero = document.getElementById("hero");
@@ -414,7 +367,7 @@ function formatTimecode(progressNormalized, maxSeconds = 95) {
 }
 
 /* ==========================================================================
-   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB (DESKTOP ONLY)
+   INTRO SEQUENCE: 6.0s FLUID JOG-WHEEL SCRUB
    ========================================================================== */
 function buildIntroWaveforms() {
   const a1 = document.getElementById("waveform-a1");
@@ -642,7 +595,7 @@ function createIntroTimeline(lenis) {
 }
 
 /* ==========================================================================
-   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG (PAUSES WHEN HERO IS OFF-SCREEN)
+   MULTI-LAYERED 2.5D PARALLAX CAMERA RIG
    ========================================================================== */
 function initParallaxCamera() {
   const layers = document.querySelectorAll("#parallax-stage [data-depth], #hero [data-depth]");
@@ -679,7 +632,7 @@ function initParallaxCamera() {
 }
 
 /* ==========================================================================
-   CANVAS ATMOSPHERIC DUST & ASH MOTES (PAUSES WHEN HERO IS OFF-SCREEN)
+   CANVAS ATMOSPHERIC DUST & ASH MOTES
    ========================================================================== */
 function initDustParticles() {
   const canvas = document.getElementById("dust-canvas");
@@ -750,28 +703,38 @@ function initDustParticles() {
 }
 
 /* ==========================================================================
-   PORTFOLIO RENDERING & CATEGORY FILTERING
+   MODULAR PORTFOLIO RENDERING
    ========================================================================== */
 function renderPortfolio(filter = "all") {
   const grid = document.getElementById("reels-grid");
   if (!grid) return;
 
+  const visibleReels = PORTFOLIO_REELS.filter((item) => !item.hidden);
   const filtered =
     filter === "all"
-      ? PORTFOLIO_REELS
-      : PORTFOLIO_REELS.filter((item) => item.categories.includes(filter));
+      ? visibleReels
+      : visibleReels.filter((item) => (item.categories || []).includes(filter));
 
   grid.innerHTML = "";
 
   filtered.forEach((item, index) => {
     const isFeatured = (filter === "all" || filter === "smp") && item.featured;
-    const hasVideo = Boolean(item.youtubeId && item.youtubeId.trim() !== "");
+    const ytId = extractYouTubeId(item.youtube || item.youtubeId || "");
+    const hasVideo = Boolean(ytId);
     const hasCustomThumb = Boolean(item.customThumb && item.customThumb.trim() !== "");
     const isClickable = item.clickable !== false;
 
+    let cardSize = (item.size || (item.featured ? "large" : "medium")).toLowerCase();
+    if (!["large", "medium", "small"].includes(cardSize)) {
+      cardSize = "medium";
+    }
+    if (filter !== "all" && filtered.length === 2 && cardSize === "small") {
+      cardSize = "medium";
+    }
+
     const card = document.createElement("article");
-    card.className = `reel-card ${isFeatured ? "is-featured" : ""} ${isClickable ? "is-clickable" : "is-locked-card"}`;
-    card.setAttribute("data-id", item.id);
+    card.className = `reel-card size-${cardSize} ${isClickable ? "is-clickable" : "is-locked-card"}`;
+    card.setAttribute("data-id", item.id || `reel-${index}`);
     if (isClickable) card.tabIndex = 0;
 
     let mediaHtml = "";
@@ -780,8 +743,8 @@ function renderPortfolio(filter = "all") {
     } else if (hasVideo) {
       mediaHtml = `<img
            class="reel-thumb"
-           src="https://img.youtube.com/vi/${item.youtubeId}/maxresdefault.jpg"
-           onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${item.youtubeId}/hqdefault.jpg';"
+           src="https://img.youtube.com/vi/${ytId}/maxresdefault.jpg"
+           onerror="this.onerror=null; this.src='https://img.youtube.com/vi/${ytId}/hqdefault.jpg';"
            alt="${item.title}"
            decoding="async"
          />`;
@@ -800,6 +763,9 @@ function renderPortfolio(filter = "all") {
     const rightCtaHtml = isClickable
       ? `<span class="reel-cta-text mono-meta">${hasVideo ? "OPEN PLAYER ↗" : "DETAILS ↗"}</span>`
       : `<span class="reel-cta-locked mono-meta">${item.status}</span>`;
+
+    const craftText = Array.isArray(item.craft) ? item.craft.join(" · ") : "";
+    const numLabel = String(index + 1).padStart(2, "0");
 
     card.innerHTML = `
       <div class="reel-media">
@@ -823,20 +789,20 @@ function renderPortfolio(filter = "all") {
 
       <div class="reel-info">
         <div>
-          <span class="reel-genre mono-meta">0${index + 1} // ${item.genre}</span>
+          <span class="reel-genre mono-meta">${numLabel} // ${item.genre}</span>
           <h3 class="reel-title">${item.title}</h3>
-          <p class="reel-craft-line">${item.craft.join(" · ")}</p>
+          <p class="reel-craft-line">${craftText}</p>
         </div>
         ${rightCtaHtml}
       </div>
     `;
 
     if (isClickable) {
-      card.addEventListener("click", () => openCinemaModal(item));
+      card.addEventListener("click", () => openCinemaModal(item, ytId));
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openCinemaModal(item);
+          openCinemaModal(item, ytId);
         }
       });
     }
@@ -891,7 +857,7 @@ function initCinemaModal(lenis) {
   });
 }
 
-function openCinemaModal(item) {
+function openCinemaModal(item, resolvedYtId) {
   const modal = document.getElementById("cinema-modal");
   const shell = modal.querySelector(".cinema-modal-shell");
   const frameWrap = document.getElementById("modal-player-frame");
@@ -904,20 +870,22 @@ function openCinemaModal(item) {
 
   if (!modal || !frameWrap) return;
 
+  const ytId = resolvedYtId || extractYouTubeId(item.youtube || item.youtubeId || "");
+
   metaTop.textContent = `${item.status} // ${item.duration} · ${item.aspect}`;
   genreEl.textContent = item.genre;
   titleEl.textContent = item.title;
   objEl.textContent = item.objective;
   if (specsEl) specsEl.textContent = `FORMAT // ${item.aspect} · RUNTIME ${item.duration}`;
 
-  craftEl.innerHTML = item.craft
+  craftEl.innerHTML = (item.craft || [])
     .map((tag) => `<span class="craft-tag">${tag}</span>`)
     .join("");
 
-  if (item.youtubeId && item.youtubeId.trim() !== "") {
+  if (ytId) {
     frameWrap.innerHTML = `
       <iframe
-        src="https://www.youtube-nocookie.com/embed/${item.youtubeId}?autoplay=1&rel=0&modestbranding=1"
+        src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1"
         title="${item.title}"
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowfullscreen
@@ -928,7 +896,7 @@ function openCinemaModal(item) {
       <div class="modal-dossier-placeholder">
         <span class="mono-meta" style="color: var(--accent-ice);">STATUS // ${item.status}</span>
         <h4>${item.title}</h4>
-        <span class="modal-dossier-sub">YOUTUBE LINK PENDING IN SCRIPT.JS</span>
+        <span class="modal-dossier-sub">YOUTUBE LINK PENDING IN REELS.JS</span>
       </div>
     `;
   }
