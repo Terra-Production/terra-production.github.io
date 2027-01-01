@@ -96,21 +96,4 @@ window.PORTFOLIO_REELS = [
       "Built around escalating confrontation and mystery across the Purgatory and End Civilization arcs—pairing sharp character lines with heavy music hits and impactful title breaks.",
     craft: ["Arc Condensation", "Tension Pacing", "Beat-Hit Timing", "Narrative Teaser"]
   },
-  {
-    id: "leviathan",
-    size: "medium",
-    categories: ["game"],
-    title: "The Hunt for the Leviathan",
-    genre: "MYSTERY / INVESTIGATION",
-    duration: "01:07",
-    aspect: "16:9",
-    status: "RELEASED",
-    youtube: "https://youtu.be/dGcCPAS2ehc",
-    customThumb: "",
-    clickable: true,
-    hidden: false,
-    objective:
-      "Cut from a single long-form video into a tense mystery investigation trailer—combining a Reddit lore hook, skeptical dialogue, submarine sabotage, and deep-ocean suspense.",
-    craft: ["Single-Video Cut", "Mystery Pacing", "Suspense Timing", "Audio Atmosphere"]
-  }
 ];
