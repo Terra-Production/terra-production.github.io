@@ -29,20 +29,20 @@ window.SITE_CONFIG = {
 
 window.PORTFOLIO_REELS = [
   {
-    id: "end-vs-nether",
+    id: "overworld-vs-nether",
     size: "large",
     categories: ["smp"],
-    title: "If End VS Nether Was a Movie | Unstable SMP",
+    title: "Unstable SMP: Nether Invasion | Parrot Movie",
     genre: "ACTION / FACTION WAR",
-    duration: "01:35",
+    duration: "01:40",
     aspect: "2.39:1",
     status: "RELEASED",
-    youtube: "https://youtu.be/A9oA2TuVNFM",
+    youtube: "https://youtu.be/JHJ6e3elSmQ",
     customThumb: "",
     clickable: true,
     hidden: false,
     objective:
-      "Condensed multiple Unstable SMP arc videos into a single high-stakes trailer—moving from world-building across three dimensions into a sudden ambush, blackout pause, and full-scale war.",
+      "Condensed multiple Unstable SMP arc videos into a single high-stakes trailer—moving from world-building across two dimensions into a sudden ambush, blackout pause, and full-scale war.",
     craft: ["Multi-Video Cutdown", "Music & Pacing", "Dialogue Selection", "Dramatic Timing"]
   },
   {
@@ -61,6 +61,23 @@ window.PORTFOLIO_REELS = [
     objective:
       "Re-edited footage from multiple Stellaris expansion trailers into one unified sci-fi narrative—weaving voiceovers and sweeping orchestral momentum from utopia and hubris into galactic collapse.",
     craft: ["Trailer Mashup", "Score-Driven Pacing", "VO Weaving", "Sci-Fi Concept Cut"]
+  },
+   {
+    id: "end-vs-nether",
+    size: "medium",
+    categories: ["smp"],
+    title: "If End VS Nether Was a Movie | Unstable SMP",
+    genre: "ACTION / FACTION WAR",
+    duration: "01:35",
+    aspect: "2.39:1",
+    status: "RELEASED",
+    youtube: "https://youtu.be/A9oA2TuVNFM",
+    customThumb: "",
+    clickable: true,
+    hidden: false,
+    objective:
+      "Condensed multiple Unstable SMP arc videos into a single high-stakes trailer—moving from world-building across three dimensions into a sudden ambush, blackout pause, and full-scale war.",
+    craft: ["Multi-Video Cutdown", "Music & Pacing", "Dialogue Selection", "Dramatic Timing"]
   },
   {
     id: "the-forge",
@@ -96,4 +113,5 @@ window.PORTFOLIO_REELS = [
       "Built around escalating confrontation and mystery across the Purgatory and End Civilization arcs—pairing sharp character lines with heavy music hits and impactful title breaks.",
     craft: ["Arc Condensation", "Tension Pacing", "Beat-Hit Timing", "Narrative Teaser"]
   }
+   
 ];
