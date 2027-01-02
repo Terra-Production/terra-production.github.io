@@ -61,6 +61,16 @@ window.PORTFOLIO_REELS = [
     objective:
       "Re-edited footage from multiple Stellaris expansion trailers into one unified sci-fi narrative—weaving voiceovers and sweeping orchestral momentum from utopia and hubris into galactic collapse.",
     craft: ["Trailer Mashup", "Score-Driven Pacing", "VO Weaving", "Sci-Fi Concept Cut"]
+    review: {
+      enabled: true,
+      quote: "Test review — clean pacing, strong atmosphere, and sharp synchronization with the soundtrack.",
+      author: "Test Developer",
+      role: "Indie Studio · Test Project",
+      proofUrl: "https://store.steampowered.com/app/281990/Stellaris/",
+      proofLabel: "STEAM PAGE",
+      secondaryUrl: "",
+      secondaryLabel: ""
+    }
   },
    {
     id: "end-vs-nether",
