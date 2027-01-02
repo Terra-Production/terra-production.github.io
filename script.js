@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TERRA PRODUCTION — MAIN ENGINE (V13)
+   TERRA PRODUCTION — MAIN ENGINE (V14)
    ========================================================================== */
 
 if ("scrollRestoration" in history) {
@@ -64,6 +64,16 @@ function extractYouTubeId(input) {
   }
 
   return "";
+}
+
+function hasActiveReview(item) {
+  return Boolean(
+    item &&
+    item.review &&
+    item.review.enabled !== false &&
+    typeof item.review.quote === "string" &&
+    item.review.quote.trim() !== ""
+  );
 }
 
 /* ==========================================================================
@@ -317,17 +327,48 @@ function initSceneAssets() {
 }
 
 /* ==========================================================================
-   CONFIG & UTILS
+   CONFIG, COPY HELPERS (EMAIL + DISCORD) & UTILS
    ========================================================================== */
+function bindCopyAction(btnId, badgeId, valueToCopy) {
+  const btn = document.getElementById(btnId);
+  const badge = document.getElementById(badgeId);
+  if (!btn || !badge) return;
+
+  btn.addEventListener("click", async () => {
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(valueToCopy);
+      copied = true;
+    } catch {
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = valueToCopy;
+        temp.style.position = "fixed";
+        temp.style.opacity = "0";
+        document.body.appendChild(temp);
+        temp.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(temp);
+      } catch {
+        copied = false;
+      }
+    }
+
+    badge.textContent = copied ? "COPIED" : valueToCopy;
+    setTimeout(() => {
+      badge.textContent = "COPY";
+    }, 2000);
+  });
+}
+
 function applySiteConfig() {
-  const emailLink = document.getElementById("contact-email-link");
+  const emailText = document.getElementById("email-address-text");
   const discordText = document.getElementById("discord-handle-text");
   const ytLink = document.getElementById("contact-yt-link");
   const yearEl = document.getElementById("current-year");
 
-  if (emailLink) {
-    emailLink.href = `mailto:${SITE_CONFIG.email}`;
-    emailLink.textContent = SITE_CONFIG.email;
+  if (emailText) {
+    emailText.textContent = SITE_CONFIG.email;
   }
   if (discordText) {
     discordText.textContent = SITE_CONFIG.discordTag;
@@ -339,21 +380,8 @@ function applySiteConfig() {
     yearEl.textContent = new Date().getFullYear();
   }
 
-  const copyBtn = document.getElementById("copy-discord-btn");
-  const copyBadge = document.getElementById("discord-copy-badge");
-  if (copyBtn && copyBadge) {
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(SITE_CONFIG.discordTag);
-        copyBadge.textContent = "COPIED";
-        setTimeout(() => {
-          copyBadge.textContent = "COPY";
-        }, 2000);
-      } catch {
-        copyBadge.textContent = SITE_CONFIG.discordTag;
-      }
-    });
-  }
+  bindCopyAction("copy-email-btn", "email-copy-badge", SITE_CONFIG.email);
+  bindCopyAction("copy-discord-btn", "discord-copy-badge", SITE_CONFIG.discordTag);
 }
 
 function formatTimecode(progressNormalized, maxSeconds = 95) {
@@ -703,7 +731,7 @@ function initDustParticles() {
 }
 
 /* ==========================================================================
-   MODULAR PORTFOLIO RENDERING
+   MODULAR PORTFOLIO RENDERING (WITH VERIFIED CLIENT REVIEW BADGES)
    ========================================================================== */
 function renderPortfolio(filter = "all") {
   const grid = document.getElementById("reels-grid");
@@ -718,11 +746,11 @@ function renderPortfolio(filter = "all") {
   grid.innerHTML = "";
 
   filtered.forEach((item, index) => {
-    const isFeatured = (filter === "all" || filter === "smp") && item.featured;
     const ytId = extractYouTubeId(item.youtube || item.youtubeId || "");
     const hasVideo = Boolean(ytId);
     const hasCustomThumb = Boolean(item.customThumb && item.customThumb.trim() !== "");
     const isClickable = item.clickable !== false;
+    const reviewEnabled = hasActiveReview(item);
 
     let cardSize = (item.size || (item.featured ? "large" : "medium")).toLowerCase();
     if (!["large", "medium", "small"].includes(cardSize)) {
@@ -764,6 +792,10 @@ function renderPortfolio(filter = "all") {
       ? `<span class="reel-cta-text mono-meta">${hasVideo ? "OPEN PLAYER ↗" : "DETAILS ↗"}</span>`
       : `<span class="reel-cta-locked mono-meta">${item.status}</span>`;
 
+    const reviewBadgeHtml = reviewEnabled
+      ? `<span class="reel-badge is-review mono-meta">CLIENT REVIEW</span>`
+      : "";
+
     const craftText = Array.isArray(item.craft) ? item.craft.join(" · ") : "";
     const numLabel = String(index + 1).padStart(2, "0");
 
@@ -777,7 +809,10 @@ function renderPortfolio(filter = "all") {
           <span class="crop-mark br"></span>
 
           <div class="reel-top-badges">
-            <span class="reel-badge ${hasVideo ? "is-live" : ""} mono-meta">${item.status}</span>
+            <div class="reel-badges-left">
+              <span class="reel-badge ${hasVideo ? "is-live" : ""} mono-meta">${item.status}</span>
+              ${reviewBadgeHtml}
+            </div>
             <span class="reel-badge mono-meta">${item.duration} · ${item.aspect}</span>
           </div>
 
@@ -830,7 +865,7 @@ function initFilters() {
 }
 
 /* ==========================================================================
-   CINEMA PLAYER MODAL
+   CINEMA PLAYER MODAL (WITH VERIFIED CLIENT REVIEW)
    ========================================================================== */
 let modalLenisRef = null;
 
@@ -868,6 +903,12 @@ function openCinemaModal(item, resolvedYtId) {
   const craftEl = document.getElementById("modal-craft-tags");
   const specsEl = document.getElementById("modal-side-specs");
 
+  const reviewBlock = document.getElementById("modal-review-block");
+  const reviewQuote = document.getElementById("modal-review-quote");
+  const reviewAuthor = document.getElementById("modal-review-author");
+  const reviewRole = document.getElementById("modal-review-role");
+  const reviewLinks = document.getElementById("modal-review-links");
+
   if (!modal || !frameWrap) return;
 
   const ytId = resolvedYtId || extractYouTubeId(item.youtube || item.youtubeId || "");
@@ -881,6 +922,36 @@ function openCinemaModal(item, resolvedYtId) {
   craftEl.innerHTML = (item.craft || [])
     .map((tag) => `<span class="craft-tag">${tag}</span>`)
     .join("");
+
+  // Populate Verified Client Review if enabled
+  if (reviewBlock) {
+    if (hasActiveReview(item)) {
+      const r = item.review;
+      reviewQuote.textContent = `“${r.quote.trim()}”`;
+      reviewAuthor.textContent = r.author || "Verified Developer";
+      reviewRole.textContent = r.role || "";
+      reviewRole.style.display = r.role ? "block" : "none";
+
+      reviewLinks.innerHTML = "";
+      const addProofLink = (url, label) => {
+        if (!url || !url.trim()) return;
+        const a = document.createElement("a");
+        a.className = "review-proof-link";
+        a.href = url.trim();
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = `${(label || "VERIFY").trim()} ↗`;
+        reviewLinks.appendChild(a);
+      };
+
+      addProofLink(r.proofUrl, r.proofLabel || "STEAM PAGE");
+      addProofLink(r.secondaryUrl, r.secondaryLabel || "PROFILE");
+
+      reviewBlock.hidden = false;
+    } else {
+      reviewBlock.hidden = true;
+    }
+  }
 
   if (ytId) {
     frameWrap.innerHTML = `
